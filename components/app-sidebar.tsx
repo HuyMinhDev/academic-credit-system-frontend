@@ -129,7 +129,7 @@ function AppHeader() {
       </div>
       {!isCollapsed && (
         <div className="flex flex-col gap-0.5 overflow-hidden transition-all duration-200 ease-in-out">
-          <span className="text-sm font-bold whitespace-nowrap">Zalo Mini Apps</span>
+          <span className="text-sm font-bold whitespace-nowrap">Abc Edu Apps</span>
           <span className="text-xs text-sidebar-accent-foreground/60 whitespace-nowrap">
             Management
           </span>

@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Zalo Mini Apps',
+  title: 'Abc Edu Apps',
   description: 'Modern Next.js application with React Query, Zustand, and Tailwind CSS',
 };
 

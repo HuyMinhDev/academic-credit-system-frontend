@@ -1,6 +1,15 @@
 import axios, { type AxiosInstance, type AxiosError, type InternalAxiosRequestConfig } from 'axios';
-import { API_BASE_URL, API_TIMEOUT, STORAGE_KEYS, HTTP_STATUS } from '@/constants';
+import { API_BASE_URL, API_TIMEOUT, API_ENDPOINTS, HTTP_STATUS, ROUTES } from '@/constants';
+import { getAuthToken, useAuthStore } from '@/stores/auth.store';
 import type { ApiError } from '@/types';
+
+const PUBLIC_ENDPOINTS = [API_ENDPOINTS.LOGIN, '/auth/register'];
+
+const isPublicEndpoint = (url?: string): boolean => {
+  if (!url) return false;
+  const path = url.split('?')[0];
+  return PUBLIC_ENDPOINTS.some((endpoint) => path.endsWith(endpoint));
+};
 
 class ApiClient {
   private instance: AxiosInstance;
@@ -9,6 +18,7 @@ class ApiClient {
     this.instance = axios.create({
       baseURL: API_BASE_URL,
       timeout: API_TIMEOUT,
+      withCredentials: true,
       headers: {
         'Content-Type': 'application/json',
       },
@@ -20,11 +30,10 @@ class ApiClient {
   private setupInterceptors(): void {
     this.instance.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
-        if (typeof window !== 'undefined') {
-          const token = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
-          if (token && config.headers) {
-            config.headers.Authorization = `Bearer ${token}`;
-          }
+        const token = getAuthToken();
+
+        if (token && config.headers && !isPublicEndpoint(config.url)) {
+          config.headers.Authorization = `Bearer ${token}`;
         }
         return config;
       },
@@ -33,40 +42,24 @@ class ApiClient {
 
     this.instance.interceptors.response.use(
       (response) => response,
-      async (error: AxiosError<ApiError>) => {
-        const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+      (error: AxiosError<ApiError>) => {
+        const status = error.response?.status;
 
-        if (error.response?.status === HTTP_STATUS.UNAUTHORIZED && !originalRequest._retry) {
-          originalRequest._retry = true;
-
-          try {
-            const refreshToken = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
-            if (refreshToken) {
-              const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
-                refreshToken,
-              });
-
-              const { accessToken, refreshToken: newRefreshToken } = response.data;
-              localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
-              localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, newRefreshToken);
-
-              if (originalRequest.headers) {
-                originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-              }
-              return this.instance(originalRequest);
-            }
-          } catch {
-            if (typeof window !== 'undefined') {
-              localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
-              localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
-              window.location.href = '/login';
-            }
-          }
+        if (status === HTTP_STATUS.UNAUTHORIZED || status === HTTP_STATUS.FORBIDDEN) {
+          this.handleAuthFailure();
         }
-
         return Promise.reject(error);
       }
     );
+  }
+
+  private handleAuthFailure(): void {
+    const { logout } = useAuthStore.getState();
+    logout();
+
+    if (typeof window !== 'undefined' && !window.location.pathname.startsWith(ROUTES.LOGIN)) {
+      window.location.href = ROUTES.LOGIN;
+    }
   }
 
   async get<T>(url: string, params?: Record<string, unknown>): Promise<T> {
@@ -92,14 +85,6 @@ class ApiClient {
   async delete<T>(url: string): Promise<T> {
     const response = await this.instance.delete<T>(url);
     return response.data;
-  }
-
-  setAuthToken(token: string): void {
-    this.instance.defaults.headers.common.Authorization = `Bearer ${token}`;
-  }
-
-  removeAuthToken(): void {
-    delete this.instance.defaults.headers.common.Authorization;
   }
 }
 

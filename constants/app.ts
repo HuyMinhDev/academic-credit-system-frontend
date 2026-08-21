@@ -1,14 +1,14 @@
-export const APP_NAME = 'Zalo Mini Apps';
+export const APP_NAME = 'Abc edu Apps';
 export const APP_VERSION = '1.0.0';
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.example.com';
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || 'https://abc-spring-production.up.railway.app/api/v1';
 export const API_TIMEOUT = 30000;
 
-export const STORAGE_KEYS = {
-  ACCESS_TOKEN: 'access_token',
-  REFRESH_TOKEN: 'refresh_token',
-  USER: 'user',
-  THEME: 'theme',
+export const API_ENDPOINTS = {
+  LOGIN: '/auth/login',
+  USER: '/users',
+  USER_BY_ID: '/users/:id',
 } as const;
 
 export const ROUTES = {
