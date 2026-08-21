@@ -8,4 +8,3 @@ export * from './table';
 export * from './tabs';
 export * from './dialog';
 export * from './select';
-export * from './sonner';

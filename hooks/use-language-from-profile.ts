@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore } from '@/stores';
 import '@/shared/i18n';
 
 const SUPPORTED_LANGUAGES = ['vi', 'en'] as const;
@@ -16,18 +15,16 @@ function normalizeLanguage(lang: string | null | undefined): SupportedLanguage {
     : 'vi';
 }
 
-
 export function useLanguageFromProfile() {
   const { i18n } = useTranslation();
-  const user = useAuthStore((state) => state.user);
 
   useEffect(() => {
     if (typeof i18n.changeLanguage !== 'function') return;
-    const target = normalizeLanguage(user?.language);
+    const target = normalizeLanguage(i18n.language);
     if (i18n.language !== target) {
       i18n.changeLanguage(target);
     }
-  }, [user?.language, i18n]);
+  }, [i18n]);
 }
 
 export { normalizeLanguage };
