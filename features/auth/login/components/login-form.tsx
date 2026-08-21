@@ -4,22 +4,34 @@ import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Mail, Lock, Zap } from 'lucide-react';
+import { toast } from 'sonner';
+import { Eye, EyeOff, User as UserIcon, Lock, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuthStore } from '@/stores/auth.store';
-import { STORAGE_KEYS, ROUTES } from '@/constants';
+import { ROUTES } from '@/constants';
 import { loginSchema, type LoginFormData } from '../schemas';
-import { loginApi } from '../services';
+import { useLogin } from '@/hooks/use-login';
 import Image from 'next/image';
 import { icons } from '@/shared/assets';
+import { notification } from 'antd';
 
 export function LoginForm() {
   const router = useRouter();
-  const { login, setLoading, isLoading } = useAuthStore();
   const [showPassword, setShowPassword] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
+
+  const loginMutation = useLogin({
+    onSuccess: () => {
+      notification.success({
+        title: 'Đăng nhập thành công',
+        placement: 'topRight',
+      });
+      router.push(ROUTES.DASHBOARD);
+    },
+    onError: () => {
+      toast.error('Invalid username or password. Please try again.');
+    },
+  });
 
   const {
     register,
@@ -33,27 +45,8 @@ export function LoginForm() {
     },
   });
 
-  const onSubmit = async (data: LoginFormData) => {
-    console.log('email:', data.email, '| password:', data.password);
-    setError(null);
-    setLoading(true);
-    router.push(ROUTES.DASHBOARD);
-
-    try {
-      const response = await loginApi.login(data);
-
-      localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, response.accessToken);
-      localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, response.refreshToken);
-      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(response.user));
-
-      login(response.user, response.accessToken);
-
-      router.push(ROUTES.DASHBOARD);
-    } catch {
-      setError('Invalid email or password. Please try again.');
-    } finally {
-      setLoading(false);
-    }
+  const onSubmit = (data: LoginFormData) => {
+    loginMutation.mutate(data);
   };
 
   return (
@@ -71,7 +64,7 @@ export function LoginForm() {
             <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
               <Zap className="w-7 h-7" />
             </div>
-            <span className="text-3xl font-bold">Zalo Mini Apps</span>
+            <span className="text-3xl font-bold">Abc Edu Apps</span>
           </div>
           <h1 className="text-4xl font-bold mb-4 text-center">
             Welcome to the Future of
@@ -93,7 +86,7 @@ export function LoginForm() {
             <div className="w-10 h-10 rounded-xl bg-sidebar-active flex items-center justify-center">
               <Zap className="w-6 h-6 text-white" />
             </div>
-            <span className="text-2xl font-bold text-sidebar-active">Zalo Mini Apps</span>
+            <span className="text-2xl font-bold text-sidebar-active">Abc Edu Apps</span>
           </div>
 
           <div className="text-center lg:text-left">
@@ -104,24 +97,18 @@ export function LoginForm() {
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-            {error && (
-              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm">
-                {error}
-              </div>
-            )}
-
-            {/* Email Field */}
+            {/* Username Field */}
             <div className="space-y-2">
-              <Label htmlFor="email" required>
-                Email
+              <Label htmlFor="username" required>
+                Username
               </Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-8 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <UserIcon className="absolute left-3 top-8 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               </div>
               <Input
-                id="email"
-                type="email"
-                placeholder="name@example.com"
+                id="username"
+                type="text"
+                placeholder="Enter your username"
                 className="pl-11 h-12"
                 error={errors.email?.message}
                 {...register('email')}
@@ -177,7 +164,7 @@ export function LoginForm() {
             <Button
               type="submit"
               className="cursor-pointer w-full h-12 bg-sidebar-active hover:bg-sidebar-active text-white font-semibold shadow-lg shadow-sidebar-active/20"
-              isLoading={isLoading}
+              isLoading={loginMutation.isPending}
             >
               Sign in
             </Button>

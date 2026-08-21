@@ -1,16 +1,15 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import type { User } from '@/types';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import type { UserDetail } from '@/types';
 
 interface AuthState {
-  user: Partial<User> | null;
-  accessToken: string | null;
-  isAuthenticated: boolean;
+  token: string | null;
+  user: UserDetail | null;
   isLoading: boolean;
 
-  setUser: (user: Partial<User> | null) => void;
-  setAccessToken: (token: string | null) => void;
-  login: (user: Partial<User>, token: string) => void;
+  setToken: (token: string | null) => void;
+  setUser: (user: UserDetail | null) => void;
+  login: (token: string, user: UserDetail) => void;
   logout: () => void;
   setLoading: (loading: boolean) => void;
 }
@@ -18,28 +17,24 @@ interface AuthState {
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
+      token: null,
       user: null,
-      accessToken: null,
-      isAuthenticated: false,
       isLoading: false,
 
-      setUser: (user) => set({ user, isAuthenticated: !!user }),
+      setToken: (token) => set({ token }),
+      setUser: (user) => set({ user }),
 
-      setAccessToken: (token) => set({ accessToken: token, isAuthenticated: !!token }),
-
-      login: (user, token) =>
+      login: (token, user) =>
         set({
+          token,
           user,
-          accessToken: token,
-          isAuthenticated: true,
           isLoading: false,
         }),
 
       logout: () =>
         set({
+          token: null,
           user: null,
-          accessToken: null,
-          isAuthenticated: false,
           isLoading: false,
         }),
 
@@ -47,11 +42,15 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'auth-storage',
+      storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
+        token: state.token,
         user: state.user,
-        accessToken: state.accessToken,
-        isAuthenticated: state.isAuthenticated,
       }),
     }
   )
 );
+
+export const getAuthToken = (): string | null => useAuthStore.getState().token;
+export const getAuthUser = (): UserDetail | null => useAuthStore.getState().user;
+export const isAuthenticated = (): boolean => !!useAuthStore.getState().token;

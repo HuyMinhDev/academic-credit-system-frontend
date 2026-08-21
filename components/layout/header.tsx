@@ -26,7 +26,7 @@ export function Header({ className }: HeaderProps) {
       <div className="container flex h-16 items-center justify-between px-4 mx-auto">
         <div className="flex items-center gap-8">
           <Link href="/admin/dashboard" className="flex items-center space-x-2">
-            <span className="text-xl font-bold">Zalo Mini Apps</span>
+            <span className="text-xl font-bold">Abc Edu Apps</span>
           </Link>
         </div>
 

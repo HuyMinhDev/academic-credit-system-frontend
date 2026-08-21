@@ -17,6 +17,7 @@ import { useRouter } from 'next/navigation';
 import { ROUTES } from '@/constants';
 import Image from 'next/image';
 import { icons, LANGUAGES } from '@/shared/assets';
+import { useAuthStore } from '@/stores';
 
 interface AdminHeaderProps {
   title?: string;
@@ -32,10 +33,14 @@ export function AdminHeader({
   showNotifications = false,
   showUser = false,
   showLangSwitcher = false,
-}: AdminHeaderProps) {
+}: Readonly<AdminHeaderProps>) {
   const { currentLanguage, changeLanguage, isHydrated } = useI18n();
   const { t } = useI18n();
   const router = useRouter();
+  const user = useAuthStore((state) => state.user);
+
+  console.log('user11', user);
+
   const currentLang = LANGUAGES.find((l) => l.code === currentLanguage);
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4">
@@ -75,9 +80,9 @@ export function AdminHeader({
                     <User className="h-4 w-4" />
                   </div>
                   <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-                    <span className="text-sm font-medium truncate">Admin User</span>
+                    <span className="text-sm font-medium truncate">{user?.name ??  ""}</span>
                     <span className="text-xs text-muted-foreground truncate">
-                      admin@example.com
+                      {user?.email ?? ""}
                     </span>
                   </div>
                 </div>

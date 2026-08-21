@@ -12,6 +12,8 @@ import vi_brands from './locales/vi/brands';
 import en_brands from './locales/en/brands';
 import vi_campaignDetail from './locales/vi/campaignDetail';
 import en_campaignDetail from './locales/en/campaignDetail';
+import vi_settings from './locales/vi/setting';
+import en_settings from './locales/en/setting';
 
 const resources = {
   vi: {
@@ -20,6 +22,7 @@ const resources = {
     campaigns: vi_campaigns,
     brands: vi_brands,
     campaignDetail: vi_campaignDetail,
+    settings: vi_settings,
   },
   en: {
     common: en_common,
@@ -27,6 +30,7 @@ const resources = {
     campaigns: en_campaigns,
     brands: en_brands,
     campaignDetail: en_campaignDetail,
+    settings: en_settings,
   },
 };
 

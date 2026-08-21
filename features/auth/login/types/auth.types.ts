@@ -4,13 +4,11 @@ export interface LoginRequest {
 }
 
 export interface LoginResponse {
-  accessToken: string;
-  refreshToken: string;
-  user: {
-    id: string;
-    email: string;
-    name: string;
-    avatar?: string;
-    role: 'admin' | 'user' | 'guest';
+  data: {
+    accessToken: string;
+    refreshToken: string;
   };
+  message: string;
+  status: string;
+  statusCode: number;
 }
