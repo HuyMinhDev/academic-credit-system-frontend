@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Bell, Check, LogOut, Search, User } from 'lucide-react';
+import { Bell, Check, Loader2, LogOut, Search, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useI18n } from '@/hooks/useI18n';
@@ -117,9 +117,19 @@ export function AdminHeader({
                         height={16}
                       />
                     ) : (
-                      <div className="h-4 w-4" />
+                      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                     )}
-                    {isHydrated ? (currentLang ? t(currentLang.label) : '...') : '...'}
+                    {isHydrated ? (
+                      currentLang ? (
+                        t(currentLang.label)
+                      ) : (
+                        <span className="text-muted-foreground">Loading…</span>
+                      )
+                    ) : (
+                      <span className="flex items-center gap-1 text-muted-foreground">
+                        Loading…
+                      </span>
+                    )}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" side="bottom" className="w-auto">

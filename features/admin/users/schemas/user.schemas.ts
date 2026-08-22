@@ -3,13 +3,13 @@ import * as z from 'zod';
 export const createUserSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
   email: z.string().email('Invalid email address'),
-  role: z.enum(['admin', 'user', 'guest']).optional(),
+  role: z.enum(['student', 'school_admin', 'super_admin']).optional(),
 });
 
 export const updateUserSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters').optional(),
   email: z.string().email('Invalid email address').optional(),
-  role: z.enum(['admin', 'user', 'guest']).optional(),
+  role: z.enum(['student', 'school_admin', 'super_admin']).optional(),
 });
 
 export const loginSchema = z.object({

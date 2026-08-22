@@ -27,20 +27,25 @@ export interface UserProfileResponse {
 export type UserProfile = UserProfileDetail;
 
 export interface User {
-  id: string;
-  email: string;
+  id: number;
   name: string;
-  avatar?: string;
-  role: 'admin' | 'user' | 'guest';
-  createdAt: string;
-  updatedAt: string;
+  email: string;
+  phone: string;
+  role: UserRoleType;
+  gender: Gender | null;
+  birth_day: string | null;
+  avatar: string | null;
+  organization_id: number;
+  wallet_address: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface CreateUserPayload {
   email: string;
   name: string;
   password: string;
-  role?: 'admin' | 'user' | 'guest';
+  role?: 'student' | 'school_admin' | 'super_admin';
 }
 
 export interface UpdateUserPayload {
@@ -52,9 +57,7 @@ export interface UpdateUserPayload {
 export type UserRoleType =
   | "student"
   | "school_admin"
-  | "issuer"
-  | "employer"
-  | "admin";
+  | "super_admin";
 
 export interface UserDetail {
   id: number;
@@ -76,4 +79,28 @@ export interface UserDetailResponse {
   message: string;
   status: string;
   statusCode: number;
+}
+
+
+export interface ListUsersResponse {
+  page: number;
+  pageSize: number;
+  totalItem: number;
+  totalPage: number;
+  items: UserItem[];
+}
+
+export interface UserItem {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  role: UserRoleType;
+  gender: Gender | null;
+  birth_day: string | null;
+  avatar: string | null;
+  organization_id: number;
+  wallet_address: string;
+  created_at: string; 
+  updated_at: string; 
 }

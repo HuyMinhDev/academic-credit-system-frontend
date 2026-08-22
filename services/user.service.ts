@@ -1,6 +1,6 @@
 import { apiClient } from '@/lib/api-client';
-import type { User, CreateUserPayload, UpdateUserPayload } from '@/types';
-import type { PaginatedResponse, QueryParams } from '@/types/api';
+import type { User, CreateUserPayload, UpdateUserPayload, ListUsersResponse } from '@/types';
+import type { QueryParamsUser } from '@/types/api';
 
 const ENDPOINTS = {
   LIST: '/users',
@@ -11,8 +11,8 @@ const ENDPOINTS = {
 } as const;
 
 export const userService = {
-  async getUsers(params?: QueryParams): Promise<PaginatedResponse<User>> {
-    return apiClient.get<PaginatedResponse<User>>(
+  async getUsers(params?: QueryParamsUser): Promise<ListUsersResponse> {
+    return apiClient.get<ListUsersResponse>(
       ENDPOINTS.LIST,
       params as Record<string, unknown>
     );

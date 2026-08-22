@@ -28,9 +28,6 @@ export function LoginForm() {
       });
       router.push(ROUTES.DASHBOARD);
     },
-    onError: () => {
-      toast.error('Invalid username or password. Please try again.');
-    },
   });
 
   const {

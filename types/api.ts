@@ -26,3 +26,11 @@ export interface QueryParams {
   sortOrder?: 'asc' | 'desc';
   search?: string;
 }
+
+export interface QueryParamsUser {
+  page?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  keyword?: string;
+}

@@ -1,13 +1,20 @@
 'use client';
 
 import * as React from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import {
   Dialog,
   DialogContent,
@@ -18,124 +25,72 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useDebounce } from '@/hooks/use-debounce';
-import { Search, Plus, RefreshCw, Trash2 } from 'lucide-react';
-
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  role: 'admin' | 'user' | 'guest';
-  avatar?: string;
-  createdAt: string;
-}
-
-const MOCK_USERS: User[] = [
-  {
-    id: '1',
-    name: 'Nguyen Van A',
-    email: 'nguyenvana@example.com',
-    role: 'admin',
-    createdAt: '2024-01-15',
-  },
-  {
-    id: '2',
-    name: 'Tran Thi B',
-    email: 'tranthib@example.com',
-    role: 'user',
-    createdAt: '2024-02-20',
-  },
-  { id: '3', name: 'Le Van C', email: 'levanc@example.com', role: 'user', createdAt: '2024-03-10' },
-  {
-    id: '4',
-    name: 'Pham Thi D',
-    email: 'phamthid@example.com',
-    role: 'guest',
-    createdAt: '2024-04-05',
-  },
-  {
-    id: '5',
-    name: 'Hoang Van E',
-    email: 'hoangvane@example.com',
-    role: 'user',
-    createdAt: '2024-05-12',
-  },
-];
-
-async function fetchUsers(search?: string): Promise<User[]> {
-  await new Promise((resolve) => setTimeout(resolve, 800));
-
-  if (!search) return MOCK_USERS;
-
-  return MOCK_USERS.filter(
-    (user) =>
-      user.name.toLowerCase().includes(search.toLowerCase()) ||
-      user.email.toLowerCase().includes(search.toLowerCase())
-  );
-}
-
-async function createUser(data: Partial<User>): Promise<User> {
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  return {
-    id: String(Date.now()),
-    name: data.name || 'New User',
-    email: data.email || 'new@example.com',
-    role: data.role || 'user',
-    createdAt: new Date().toISOString().split('T')[0],
-  };
-}
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-async function deleteUser(id: string): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 300));
-}
+import { Search, Plus, RefreshCw, Trash2, Edit } from 'lucide-react';
+import { useUsers, useCreateUser, useDeleteUser } from '@/hooks';
+import { extractErrorMessage } from '@/lib/errors';
+import { Avatar, message } from 'antd';
+import type { ListUsersResponse } from '@/types';
+import { GenericPagination } from '@/components/layout/GenericPagination';
+import { useI18n } from '@/hooks/useI18n';
+import { ModalDelete } from '@/components/ui/modal-delete';
 
 const roleColors: Record<
   string,
   'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning'
 > = {
-  admin: 'destructive',
-  user: 'default',
-  guest: 'secondary',
+  student: 'default',
+  school_admin: 'warning',
+  super_admin: 'destructive',
+};
+
+const roleLabelKeys: Record<string, string> = {
+  student: 'users:role_student',
+  school_admin: 'users:role_school_admin',
+  super_admin: 'users:role_super_admin',
 };
 
 export function UserList() {
+  const { t } = useI18n();
   const [search, setSearch] = React.useState('');
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [pageSize] = React.useState(10);
   const [newUser, setNewUser] = React.useState({
     name: '',
     email: '',
-    role: 'user' as 'admin' | 'user' | 'guest',
+    role: 'student' as 'student' | 'school_admin' | 'super_admin',
   });
-
+  const [userToDelete, setUserToDelete] = React.useState<ListUsersResponse['items'][number] | null>(null);
   const debouncedSearch = useDebounce(search, 300);
-  const queryClient = useQueryClient();
 
   const {
-    data: users = [],
+    data: usersData,
     isLoading,
     isFetching,
     refetch,
-  } = useQuery({
-    queryKey: ['users', debouncedSearch],
-    queryFn: () => fetchUsers(debouncedSearch),
-    staleTime: 30000,
+  } = useUsers({
+    page: currentPage,
+    pageSize,
+    keyword: debouncedSearch,
   });
 
-  const createMutation = useMutation({
-    mutationFn: createUser,
+  const createMutation = useCreateUser({
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['users'] });
       setIsDialogOpen(false);
-      setNewUser({ name: '', email: '', role: 'user' });
+      setNewUser({ name: '', email: '', role: 'student' });
+    },
+    onError: (err) => {
+      message.error(extractErrorMessage(err));
     },
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: deleteUser,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['users'] });
+  const deleteMutation = useDeleteUser({
+    onError: (err) => {
+      message.error(extractErrorMessage(err));
     },
   });
+
+  const items: ListUsersResponse['items'] = usersData?.items ?? [];
 
   return (
     <div className="space-y-4">
@@ -143,9 +98,9 @@ export function UserList() {
         <div className="relative w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search users..."
+            placeholder={t('users:searchUsers')}
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(event) => setSearch((event.target).value)}
             className="pl-9"
           />
         </div>
@@ -153,67 +108,74 @@ export function UserList() {
         <div className="flex gap-2 w-full sm:w-auto">
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
-            Refresh
+            {t('users:refresh')}
           </Button>
 
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button size="sm" className="bg-sidebar-active text-white">
                 <Plus className="h-4 w-4 mr-2" />
-                Add User
+                {t('users:addUser')}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Create New User</DialogTitle>
-                <DialogDescription>Add a new user to the system.</DialogDescription>
+                <DialogTitle>{t('users:addUserDialogTitle')}</DialogTitle>
+                <DialogDescription>{t('users:addUserDialogDescription')}</DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name">Name</Label>
+                  <Label htmlFor="name">{t('users:fullName')}</Label>
                   <Input
                     id="name"
                     value={newUser.name}
-                    onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
-                    placeholder="Enter user name"
+                    onChange={(event) => setNewUser({ ...newUser, name: (event.target as HTMLInputElement).value })}
+                    placeholder={t('users:fullNamePlaceholder')}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email">{t('users:email')}</Label>
                   <Input
                     id="email"
                     type="email"
                     value={newUser.email}
-                    onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
-                    placeholder="Enter email address"
+                    onChange={(event) => setNewUser({ ...newUser, email: (event.target as HTMLInputElement).value })}
+                    placeholder={t('users:emailPlaceholder')}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="role">Role</Label>
+                  <Label htmlFor="role">{t('users:role')}</Label>
                   <select
                     id="role"
                     value={newUser.role}
                     onChange={(e) =>
-                      setNewUser({ ...newUser, role: e.target.value as 'admin' | 'user' | 'guest' })
+                      setNewUser({ ...newUser, role: e.target.value as 'student' | 'school_admin' | 'super_admin' })
                     }
                     className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
                   >
-                    <option value="admin">Admin</option>
-                    <option value="user">User</option>
-                    <option value="guest">Guest</option>
+                    <option value="student">{t('users:role_student')}</option>
+                    <option value="school_admin">{t('users:role_school_admin')}</option>
+                    <option value="super_admin">{t('users:role_super_admin')}</option>
                   </select>
                 </div>
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
-                  Cancel
+                  {t('users:cancel')}
                 </Button>
                 <Button
-                  onClick={() => createMutation.mutate(newUser)}
+                  onClick={() =>
+                    createMutation.mutate({
+                      name: newUser.name,
+                      email: newUser.email,
+                      password: 'changeme',
+                      role: newUser.role,
+                    })
+                  }
                   disabled={!newUser.name || !newUser.email || createMutation.isPending}
                   isLoading={createMutation.isPending}
                 >
-                  Create User
+                  {t('users:createUser')}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -222,63 +184,124 @@ export function UserList() {
       </div>
 
       {isLoading ? (
-        <div className="space-y-2">
-          {[...Array(5)].map((_, i) => (
-            <Skeleton key={i} className="h-16 w-full" />
-          ))}
+        <div className="rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[80px]">{t('users:code')}</TableHead>
+                <TableHead className="w-[80px]">{t('users:avatar')}</TableHead>
+                <TableHead>{t('users:fullName')}</TableHead>
+                <TableHead>{t('users:email')}</TableHead>
+                <TableHead className="w-[160px]">{t('users:role')}</TableHead>
+                <TableHead className="w-[100px] text-center">{t('users:actions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {[...Array(5)].map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell><Skeleton className="h-5 w-10" /></TableCell>
+                  <TableCell><Skeleton className="h-5 w-10" /></TableCell>
+                  <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                  <TableCell><Skeleton className="h-5 w-48" /></TableCell>
+                  <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                  <TableCell className="text-right flex gap-2"><Skeleton className="h-8 w-8 ml-auto" /><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </div>
-      ) : users.length === 0 ? (
+      ) : items.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground">No users found.</p>
+            <p className="text-muted-foreground">{t('users:noUsersYet')}</p>
           </CardContent>
         </Card>
       ) : (
-        <div className="rounded-lg border bg-card">
-          <div className="grid grid-cols-12 gap-4 p-4 font-medium text-sm text-muted-foreground border-b">
-            <div className="col-span-4">Name</div>
-            <div className="col-span-4">Email</div>
-            <div className="col-span-2">Role</div>
-            <div className="col-span-2">Actions</div>
-          </div>
-          <div className="divide-y">
-            {users.map((user) => (
-              <div
-                key={user.id}
-                className="grid grid-cols-12 gap-4 p-4 items-center hover:bg-muted/50 transition-colors"
-              >
-                <div className="col-span-4 font-medium">{user.name}</div>
-                <div className="col-span-4 text-muted-foreground text-sm">{user.email}</div>
-                <div className="col-span-2">
-                  <Badge className="bg-sidebar-active text-white" variant={roleColors[user.role]}>
-                    {user.role}
-                  </Badge>
-                </div>
-                <div className="col-span-2">
+        <div className="rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[80px]">{t('users:code')}</TableHead>
+                <TableHead className="w-[80px]">{t('users:avatar')}</TableHead>
+                <TableHead>{t('users:fullName')}</TableHead>
+                <TableHead>{t('users:email')}</TableHead>
+                <TableHead className="w-[160px]">{t('users:role')}</TableHead>
+                <TableHead className="w-[100px] text-center">{t('users:actions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((user) => (
+                <TableRow key={user.id}>
+                  <TableCell className="font-medium">{user.id}</TableCell>
+                  <TableCell>
+                    <Avatar src={user.avatar ?? undefined} alt={user.name} size={32}>
+                      {user.name?.charAt(0)?.toUpperCase() ?? '?'}
+                    </Avatar>
+                  </TableCell>
+                  <TableCell className="font-medium">{user.name}</TableCell>
+                  <TableCell className="text-muted-foreground">{user.email}</TableCell>
+                  <TableCell>
+                    <Badge className="bg-sidebar-active text-white" variant={roleColors[user.role]}>
+                      {roleLabelKeys[user.role] ? t(roleLabelKeys[user.role]) : user.role}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-center flex gap-2">
                   <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => deleteMutation.mutate(user.id)}
-                    disabled={deleteMutation.isPending}
-                    className="text-destructive hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
+                      variant="ghost"
+                      size="sm"
+                      disabled={deleteMutation.isPending}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <Edit className="h-4 w-4 text-orange-500" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setUserToDelete(user)}
+                      disabled={deleteMutation.isPending}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </div>
       )}
 
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>Total: {users.length} users</span>
-        {isFetching && (
-          <span className="flex items-center gap-2">
-            <RefreshCw className="h-3 w-3 animate-spin" /> Fetching...
-          </span>
+      {usersData && usersData.totalItem > 0 && (
+        <GenericPagination
+          currentPage={usersData?.page ?? 1}
+          totalPages={usersData?.totalPage ?? 1}
+          totalItems={usersData?.totalItem ?? 0}
+          showFirstLast={false}
+          showPageInfo={false}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          showTotal={true}
+          className="flex-col gap-6"
+        />
+      )}
+
+      <ModalDelete
+        open={userToDelete !== null}
+        onOpenChange={(open) => !open && setUserToDelete(null)}
+        title={t('users:deleteUserDialogTitle')}
+        description={t('users:deleteUserConfirmation').replace(
+          '{name}',
+          userToDelete?.name ?? ''
         )}
-      </div>
+        cancelText={t('users:cancel')}
+        confirmText={t('users:deleteUser')}
+        isLoading={deleteMutation.isPending}
+        onConfirm={() => {
+          if (userToDelete) {
+            deleteMutation.mutate(String(userToDelete.id));
+          }
+        }}
+      />
     </div>
   );
 }

@@ -14,6 +14,14 @@ import vi_campaignDetail from './locales/vi/campaignDetail';
 import en_campaignDetail from './locales/en/campaignDetail';
 import vi_settings from './locales/vi/setting';
 import en_settings from './locales/en/setting';
+import vi_users from './locales/vi/users';
+import en_users from './locales/en/users';
+import vi_certificates from './locales/vi/certificates';
+import en_certificates from './locales/en/certificates';
+
+export const SUPPORTED_LANGUAGES = ['vi', 'en'] as const;
+export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+export const DEFAULT_LANGUAGE: SupportedLanguage = 'vi';
 
 const resources = {
   vi: {
@@ -23,6 +31,8 @@ const resources = {
     brands: vi_brands,
     campaignDetail: vi_campaignDetail,
     settings: vi_settings,
+    users: vi_users,
+    certificates: vi_certificates,
   },
   en: {
     common: en_common,
@@ -31,6 +41,8 @@ const resources = {
     brands: en_brands,
     campaignDetail: en_campaignDetail,
     settings: en_settings,
+    users: en_users,
+    certificates: en_certificates,
   },
 };
 
@@ -46,16 +58,32 @@ if (!i18n.isInitialized) {
   i18n
     .init({
       resources,
-      fallbackLng: process.env.NEXT_PUBLIC_DEFAULT_LANGUAGE || 'vi',
+      lng: DEFAULT_LANGUAGE,
+      fallbackLng: DEFAULT_LANGUAGE,
+      supportedLngs: [...SUPPORTED_LANGUAGES],
       debug: false,
       interpolation: { escapeValue: false },
-      ns: ['common', 'dashboard', 'campaigns'],
+      ns: [
+        'common',
+        'dashboard',
+        'campaigns',
+        'brands',
+        'campaignDetail',
+        'settings',
+        'users',
+        'certificates',
+      ],
       defaultNS: 'common',
+      returnNull: false,
       detection: isClient
         ? {
             order: ['localStorage', 'navigator', 'htmlTag'],
             caches: ['localStorage'],
             lookupLocalStorage: 'i18nextLng',
+            convertDetectedLanguage: (lng: string) =>
+              (SUPPORTED_LANGUAGES as readonly string[]).includes(lng.toLowerCase())
+                ? lng.toLowerCase()
+                : DEFAULT_LANGUAGE,
           }
         : undefined,
     })
