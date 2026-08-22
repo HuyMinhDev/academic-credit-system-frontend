@@ -8,20 +8,20 @@ import {
   type UseMutationOptions,
 } from '@tanstack/react-query';
 import { userService } from '@/services';
-import type { User, CreateUserPayload, UpdateUserPayload } from '@/types';
-import type { PaginatedResponse, QueryParams } from '@/types/api';
+import type { User, CreateUserPayload, UpdateUserPayload, ListUsersResponse } from '@/types';
+import type { QueryParams, QueryParamsUser } from '@/types/api';
 
 export const USER_QUERY_KEYS = {
   all: ['users'] as const,
   lists: () => [...USER_QUERY_KEYS.all, 'list'] as const,
   list: (params?: QueryParams) => [...USER_QUERY_KEYS.lists(), params] as const,
   details: () => [...USER_QUERY_KEYS.all, 'detail'] as const,
-  detail: (id: string) => [...USER_QUERY_KEYS.details(), id] as const,
+  detail: (id: string | number) => [...USER_QUERY_KEYS.details(), String(id)] as const,
 };
 
 export function useUsers(
-  params?: QueryParams,
-  options?: Omit<UseQueryOptions<PaginatedResponse<User>, Error>, 'queryKey' | 'queryFn'>
+  params?: QueryParamsUser,
+  options?: Omit<UseQueryOptions<ListUsersResponse, Error>, 'queryKey' | 'queryFn'>
 ) {
   return useQuery({
     queryKey: USER_QUERY_KEYS.list(params),
@@ -68,7 +68,7 @@ export function useUpdateUser(
     mutationFn: ({ id, payload }) => userService.updateUser(id, payload),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.lists() });
-      queryClient.setQueryData(USER_QUERY_KEYS.detail(data.id), data);
+      queryClient.setQueryData(USER_QUERY_KEYS.detail(String(data.id)), data);
     },
     ...options,
   });

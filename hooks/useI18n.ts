@@ -4,8 +4,19 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import '../shared/i18n';
 
+const ALL_NAMESPACES = [
+  'common',
+  'dashboard',
+  'campaigns',
+  'brands',
+  'campaignDetail',
+  'settings',
+  'users',
+  'certificates',
+] as const;
+
 export const useI18n = () => {
-  const { t, i18n, ready } = useTranslation(['common']);
+  const { t, i18n, ready } = useTranslation([...ALL_NAMESPACES]);
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
@@ -26,7 +37,7 @@ export const useI18n = () => {
   }, [i18n]);
 
   return {
-    t: isHydrated && ready ? t : (key: string) => key,
+    t,
     i18n,
     ready: isHydrated && ready,
     currentLanguage: i18n.language,

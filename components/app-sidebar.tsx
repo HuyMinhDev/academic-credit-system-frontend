@@ -3,16 +3,14 @@
 import * as React from 'react';
 import Link from 'next/link';
 import {
-  LayoutDashboard,
   Megaphone,
   Users,
   FileText,
   Settings,
   Shield,
-  BarChart3,
-  Bell,
   ChevronDown,
   Building2,
+  BadgeCheck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -25,11 +23,11 @@ import {
 } from '@/components/ui/sidebar';
 
 const adminNavItems = [
-  {
-    title: 'Dashboard',
-    href: '/admin/dashboard',
-    icon: LayoutDashboard,
-  },
+  // {
+  //   title: 'Dashboard',
+  //   href: '/admin/dashboard',
+  //   icon: LayoutDashboard,
+  // },
   {
     title: 'Brands',
     href: '/admin/brands',
@@ -41,14 +39,14 @@ const adminNavItems = [
     icon: Megaphone,
   },
   {
-    title: 'Users',
+    title: 'Học viên',
     href: '/admin/users',
     icon: Users,
   },
   {
-    title: 'Analytics',
-    href: '/admin/analytics',
-    icon: BarChart3,
+    title: 'Chứng chỉ',
+    href: '/admin/certificate',
+    icon: BadgeCheck,
   },
   {
     title: 'Documents',
@@ -63,12 +61,12 @@ const settingsNavItems = [
     href: '/admin/settings',
     icon: Settings,
   },
-  {
-    title: 'Notifications',
-    href: '/admin/notifications',
-    icon: Bell,
-    badge: 3,
-  },
+  // {
+  //   title: 'Notifications',
+  //   href: '/admin/notifications',
+  //   icon: Bell,
+  //   badge: 3,
+  // },
 ];
 
 interface NavGroupProps {

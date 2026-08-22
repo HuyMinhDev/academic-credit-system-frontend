@@ -6,7 +6,8 @@ import { useAuthStore } from '@/stores/auth.store';
 import type { LoginRequest, LoginResponse } from '@/features/auth/login/types';
 import { jwtDecode } from 'jwt-decode';
 import { UserRoleType } from '@/types';
-import { message } from 'antd';
+import { message, notification } from 'antd';
+import { extractErrorMessage } from '@/lib/errors';
 export const AUTH_QUERY_KEYS = {
   all: ['auth'] as const,
   profile: (id: string | number) => [...AUTH_QUERY_KEYS.all, 'profile', id] as const,
@@ -63,6 +64,14 @@ export function useLogin(
         onMutateResult,
         context,
       );
+      
+    },
+    onError: (error) => {
+      const text = extractErrorMessage(error);
+      notification.error({
+        title: text,
+        placement: 'topRight',
+      });
     },
 
     ...options,

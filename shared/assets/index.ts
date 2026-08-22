@@ -9,6 +9,7 @@ import imageGame from './img/gamev1.png';
 import imageDefault from './img/imageDefault.png';
 import imageBrandNike from './img/brand_nike.png';
 import imageBrandCocaCola from './img/brand_coca.png';
+import imageDefaultAvatar from './img/profile_image.png';
 
 export const icons = {
   // Add your icon imports here
@@ -29,6 +30,7 @@ export const images = {
   imageDefault: imageDefault,
   imageBrandNike: imageBrandNike,
   imageBrandCocaCola: imageBrandCocaCola,
+  imageDefaultAvatar: imageDefaultAvatar
 };
 
 // Export typography components
