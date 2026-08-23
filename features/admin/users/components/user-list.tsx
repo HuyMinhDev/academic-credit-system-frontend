@@ -60,7 +60,9 @@ export function UserList() {
     email: '',
     role: 'student' as 'student' | 'school_admin' | 'super_admin',
   });
-  const [userToDelete, setUserToDelete] = React.useState<ListUsersResponse['items'][number] | null>(null);
+  const [userToDelete, setUserToDelete] = React.useState<ListUsersResponse['items'][number] | null>(
+    null
+  );
   const debouncedSearch = useDebounce(search, 300);
 
   const {
@@ -100,7 +102,7 @@ export function UserList() {
           <Input
             placeholder={t('users:searchUsers')}
             value={search}
-            onChange={(event) => setSearch((event.target).value)}
+            onChange={(event) => setSearch(event.target.value)}
             className="pl-9"
           />
         </div>
@@ -129,7 +131,9 @@ export function UserList() {
                   <Input
                     id="name"
                     value={newUser.name}
-                    onChange={(event) => setNewUser({ ...newUser, name: (event.target as HTMLInputElement).value })}
+                    onChange={(event) =>
+                      setNewUser({ ...newUser, name: (event.target as HTMLInputElement).value })
+                    }
                     placeholder={t('users:fullNamePlaceholder')}
                   />
                 </div>
@@ -139,7 +143,9 @@ export function UserList() {
                     id="email"
                     type="email"
                     value={newUser.email}
-                    onChange={(event) => setNewUser({ ...newUser, email: (event.target as HTMLInputElement).value })}
+                    onChange={(event) =>
+                      setNewUser({ ...newUser, email: (event.target as HTMLInputElement).value })
+                    }
                     placeholder={t('users:emailPlaceholder')}
                   />
                 </div>
@@ -149,7 +155,10 @@ export function UserList() {
                     id="role"
                     value={newUser.role}
                     onChange={(e) =>
-                      setNewUser({ ...newUser, role: e.target.value as 'student' | 'school_admin' | 'super_admin' })
+                      setNewUser({
+                        ...newUser,
+                        role: e.target.value as 'student' | 'school_admin' | 'super_admin',
+                      })
                     }
                     className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
                   >
@@ -199,12 +208,25 @@ export function UserList() {
             <TableBody>
               {[...Array(5)].map((_, i) => (
                 <TableRow key={i}>
-                  <TableCell><Skeleton className="h-5 w-10" /></TableCell>
-                  <TableCell><Skeleton className="h-5 w-10" /></TableCell>
-                  <TableCell><Skeleton className="h-5 w-32" /></TableCell>
-                  <TableCell><Skeleton className="h-5 w-48" /></TableCell>
-                  <TableCell><Skeleton className="h-5 w-16" /></TableCell>
-                  <TableCell className="text-right flex gap-2"><Skeleton className="h-8 w-8 ml-auto" /><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
+                  <TableCell>
+                    <Skeleton className="h-5 w-10" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-5 w-10" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-5 w-32" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-5 w-48" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-5 w-16" />
+                  </TableCell>
+                  <TableCell className="text-right flex gap-2">
+                    <Skeleton className="h-8 w-8 ml-auto" />
+                    <Skeleton className="h-8 w-8 ml-auto" />
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -246,7 +268,7 @@ export function UserList() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-center flex gap-2">
-                  <Button
+                    <Button
                       variant="ghost"
                       size="sm"
                       disabled={deleteMutation.isPending}
@@ -289,10 +311,7 @@ export function UserList() {
         open={userToDelete !== null}
         onOpenChange={(open) => !open && setUserToDelete(null)}
         title={t('users:deleteUserDialogTitle')}
-        description={t('users:deleteUserConfirmation').replace(
-          '{name}',
-          userToDelete?.name ?? ''
-        )}
+        description={t('users:deleteUserConfirmation').replace('{name}', userToDelete?.name ?? '')}
         cancelText={t('users:cancel')}
         confirmText={t('users:deleteUser')}
         isLoading={deleteMutation.isPending}

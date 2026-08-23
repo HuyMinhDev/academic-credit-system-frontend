@@ -39,7 +39,7 @@ export function GenericPagination({
   showPageInfo = true,
   showCustomerInfo = false,
   infoLabel = 'items',
-}: GenericPaginationProps) {
+}: Readonly<GenericPaginationProps>) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { t } = useI18n() as { t: (key: string, opts?: any) => string };
   const startItem = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;

@@ -7,7 +7,10 @@ interface ServerErrorPayload {
   statusCode?: number;
 }
 
-export function extractErrorMessage(error: unknown, fallback = 'Đã xảy ra lỗi. Vui lòng thử lại.'): string {
+export function extractErrorMessage(
+  error: unknown,
+  fallback = 'Đã xảy ra lỗi. Vui lòng thử lại.'
+): string {
   if (axios.isAxiosError<ServerErrorPayload>(error)) {
     const data = error.response?.data;
     if (data?.message) return data.message;

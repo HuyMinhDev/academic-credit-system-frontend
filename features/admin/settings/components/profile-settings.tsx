@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import '@/shared/i18n';
 
 export function ProfileSettings() {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation('settings');
   const user = useAuthStore((state) => state.user);
 
   console.log('user11', user);
@@ -22,10 +22,7 @@ export function ProfileSettings() {
   };
 
   return (
-    <SettingCard
-      title={t("profile.title")}
-      description={t("profile.description")}
-    >
+    <SettingCard title={t('profile.title')} description={t('profile.description')}>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="lastName">Full Name</Label>
@@ -43,7 +40,10 @@ export function ProfileSettings() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="city">Date of Birth</Label>
-          <Input id="dateOfBirth" defaultValue={user?.birth_day ? new Date(user?.birth_day).toLocaleDateString() : ''} />
+          <Input
+            id="dateOfBirth"
+            defaultValue={user?.birth_day ? new Date(user?.birth_day).toLocaleDateString() : ''}
+          />
         </div>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
