@@ -54,10 +54,7 @@ export function NotificationSettings() {
         ))}
       </SettingCard>
 
-      <SettingCard
-        title="Push Notifications"
-        description="Manage push notification preferences."
-      >
+      <SettingCard title="Push Notifications" description="Manage push notification preferences.">
         {PUSH_NOTIFICATIONS.map((item) => (
           <SettingRow
             key={item.title}

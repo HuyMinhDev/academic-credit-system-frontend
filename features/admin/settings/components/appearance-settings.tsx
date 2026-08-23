@@ -33,9 +33,7 @@ export function AppearanceSettings() {
                 key={theme}
                 type="button"
                 className={`p-4 rounded-lg border-2 transition-all ${
-                  isActive
-                    ? 'border-primary bg-muted/50'
-                    : 'border-transparent hover:border-muted'
+                  isActive ? 'border-primary bg-muted/50' : 'border-transparent hover:border-muted'
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -61,9 +59,7 @@ export function AppearanceSettings() {
                 type="button"
                 aria-label={`Accent color ${color.replace('bg-', '')}`}
                 className={`h-10 w-10 rounded-full ${color} ring-2 ring-offset-2 ring-offset-background transition-all ${
-                  isActive
-                    ? 'ring-primary'
-                    : 'ring-transparent hover:ring-muted'
+                  isActive ? 'ring-primary' : 'ring-transparent hover:ring-muted'
                 }`}
               />
             );

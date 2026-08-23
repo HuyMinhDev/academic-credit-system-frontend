@@ -34,3 +34,13 @@ export interface QueryParamsUser {
   sortOrder?: 'asc' | 'desc';
   keyword?: string;
 }
+
+export interface QueryParamsCertificateHistory {
+  page?: number;
+  limit?: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  certificate_code?: string;
+  keyword?: string;
+  type?: 'issued' | 'revoked';
+}

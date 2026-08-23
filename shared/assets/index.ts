@@ -30,7 +30,7 @@ export const images = {
   imageDefault: imageDefault,
   imageBrandNike: imageBrandNike,
   imageBrandCocaCola: imageBrandCocaCola,
-  imageDefaultAvatar: imageDefaultAvatar
+  imageDefaultAvatar: imageDefaultAvatar,
 };
 
 // Export typography components

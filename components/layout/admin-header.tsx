@@ -80,9 +80,9 @@ export function AdminHeader({
                     <User className="h-4 w-4" />
                   </div>
                   <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-                    <span className="text-sm font-medium truncate">{user?.name ??  ""}</span>
+                    <span className="text-sm font-medium truncate">{user?.name ?? ''}</span>
                     <span className="text-xs text-muted-foreground truncate">
-                      {user?.email ?? ""}
+                      {user?.email ?? ''}
                     </span>
                   </div>
                 </div>

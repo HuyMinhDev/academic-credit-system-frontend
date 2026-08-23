@@ -54,10 +54,7 @@ export interface UpdateUserPayload {
 }
 
 // New types for user
-export type UserRoleType =
-  | "student"
-  | "school_admin"
-  | "super_admin";
+export type UserRoleType = 'student' | 'school_admin' | 'super_admin';
 
 export interface UserDetail {
   id: number;
@@ -70,8 +67,8 @@ export interface UserDetail {
   avatar: string | null;
   organization_id: number;
   wallet_address: string;
-  created_at: string; 
-  updated_at: string; 
+  created_at: string;
+  updated_at: string;
 }
 
 export interface UserDetailResponse {
@@ -80,7 +77,6 @@ export interface UserDetailResponse {
   status: string;
   statusCode: number;
 }
-
 
 export interface ListUsersResponse {
   page: number;
@@ -101,6 +97,7 @@ export interface UserItem {
   avatar: string | null;
   organization_id: number;
   wallet_address: string;
-  created_at: string; 
-  updated_at: string; 
+  user_code?: string;
+  created_at: string;
+  updated_at: string;
 }

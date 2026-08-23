@@ -51,3 +51,37 @@ export function sleep(ms: number): Promise<void> {
 export function generateId(): string {
   return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
 }
+
+export const formatVietnamDate = (isoDate: string | null | undefined): string => {
+  if (!isoDate) return '-----';
+  const date = new Date(isoDate);
+  if (isNaN(date.getTime())) return '-----';
+
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+
+  return `${get('day')}-${get('month')}-${get('year')}`;
+};
+
+export const formatVietnamDateOnly = (input: string | Date | null | undefined): string => {
+  if (!input) return '';
+  const date = input instanceof Date ? input : new Date(input);
+  if (isNaN(date.getTime())) return '';
+
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+
+  return `${get('year')}-${get('month')}-${get('day')}`;
+};

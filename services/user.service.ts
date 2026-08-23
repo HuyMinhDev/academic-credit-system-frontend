@@ -12,10 +12,7 @@ const ENDPOINTS = {
 
 export const userService = {
   async getUsers(params?: QueryParamsUser): Promise<ListUsersResponse> {
-    return apiClient.get<ListUsersResponse>(
-      ENDPOINTS.LIST,
-      params as Record<string, unknown>
-    );
+    return apiClient.get<ListUsersResponse>(ENDPOINTS.LIST, params as Record<string, unknown>);
   },
 
   async getUserById(id: string): Promise<User> {

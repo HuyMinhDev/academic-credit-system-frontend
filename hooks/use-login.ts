@@ -20,13 +20,8 @@ interface AccessTokenPayload {
   userId: number;
 }
 
-
-
 export function useLogin(
-  options?: Omit<
-    UseMutationOptions<LoginResponse, Error, LoginRequest>,
-    'mutationFn'
-  >
+  options?: Omit<UseMutationOptions<LoginResponse, Error, LoginRequest>, 'mutationFn'>
 ) {
   const queryClient = useQueryClient();
 
@@ -58,13 +53,7 @@ export function useLogin(
         queryKey: AUTH_QUERY_KEYS.profile(payload.userId),
       });
 
-      options?.onSuccess?.(
-        data,
-        variables,
-        onMutateResult,
-        context,
-      );
-      
+      options?.onSuccess?.(data, variables, onMutateResult, context);
     },
     onError: (error) => {
       const text = extractErrorMessage(error);

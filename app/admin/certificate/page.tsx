@@ -1,5 +1,6 @@
 'use client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { CertificateList } from '@/features/admin/certificate';
 import { useI18n } from '@/hooks/useI18n';
 
 export default function UsersPage() {
@@ -13,11 +14,11 @@ export default function UsersPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{t('certificates:certificatesList')}</CardTitle>
+          <CardTitle>{t('certificates:certificateHistories')}</CardTitle>
           <CardDescription>{t('certificates:certificatesListDescription')}</CardDescription>
         </CardHeader>
         <CardContent>
-          {/* Certificate list will be added here */}
+          <CertificateList />
         </CardContent>
       </Card>
     </div>
