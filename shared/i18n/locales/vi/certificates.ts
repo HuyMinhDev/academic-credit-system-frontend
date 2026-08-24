@@ -120,10 +120,8 @@ const certificates = {
 
   // Certificate Information Section
   certificateInformation: 'Thông tin chứng chỉ',
-  certificateCode: 'Mã chứng chỉ',
   tokenId: 'Token ID',
   issueDecisionNumber: 'Số quyết định',
-  issueDate: 'Ngày cấp bằng',
   issuedAt: 'Ngày phát hành',
   expiresAt: 'Ngày hết hạn',
 

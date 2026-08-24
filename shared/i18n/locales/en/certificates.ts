@@ -120,10 +120,8 @@ const certificates = {
 
   // Certificate Information Section
   certificateInformation: 'Certificate Information',
-  certificateCode: 'Certificate Code',
   tokenId: 'Token ID',
   issueDecisionNumber: 'Decision Number',
-  issueDate: 'Issue Date',
   issuedAt: 'Issued At',
   expiresAt: 'Expires At',
 
