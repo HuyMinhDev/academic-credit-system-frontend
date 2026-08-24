@@ -558,6 +558,8 @@ export function CertificateList() {
                   <TableCell className="text-right flex gap-2">
                     <Skeleton className="h-8 w-8 ml-auto" />
                     <Skeleton className="h-8 w-8 ml-auto" />
+                    <Skeleton className="h-8 w-8 ml-auto" />
+                    <Skeleton className="h-8 w-8 ml-auto" />
                   </TableCell>
                 </TableRow>
               ))}
@@ -673,6 +675,7 @@ export function CertificateList() {
                         }
                       }}
                       className="text-destructive hover:text-destructive cursor-pointer"
+                      disabled={certificate.event_type !== 'Issued'}
                     >
                       <BadgeX className="h-4 w-4 text-destructive" />
                     </Button>
