@@ -5,7 +5,7 @@ const certificates = {
   pageSubtitle: 'Manage certificates issued to students in the system',
   certificatesList: 'Certificate list',
   certificateHistories: 'Certificate Issuance and Revocation History',
-  certificatesListDescription: 'Search, add or delete certificates',
+  certificatesListDescription: 'Search certificates',
   manageYourCertificates: 'Manage and monitor the list of certificates in the system',
 
   // Actions
@@ -102,6 +102,75 @@ const certificates = {
   downloadFailed: 'Download failed',
   viewSuccess: 'Opened certificate in a new tab',
   createCertificateSuccess: 'Certificate created successfully',
+
+  // Certificate Detail Modal
+  certificateDetailTitle: 'Certificate Details',
+  certificateDetailDescription: 'View detailed information about this certificate',
+
+  // Holder Information Section
+  holderInformation: 'Holder Information',
+  holderFullName: 'Full Name',
+  studentCode: 'Student Code',
+  programName: 'Program Name',
+  major: 'Major',
+  degreeType: 'Degree Type',
+  classification: 'Classification',
+  gpa: 'GPA',
+  graduationYear: 'Graduation Year',
+
+  // Certificate Information Section
+  certificateInformation: 'Certificate Information',
+  certificateCode: 'Certificate Code',
+  tokenId: 'Token ID',
+  issueDecisionNumber: 'Decision Number',
+  issueDate: 'Issue Date',
+  issuedAt: 'Issued At',
+  expiresAt: 'Expires At',
+
+  // Blockchain Information Section
+  blockchainInformation: 'Blockchain Information',
+  certificateCodeHash: 'Certificate Code Hash',
+  documentHash: 'Document Hash',
+  holderWallet: 'Holder Wallet',
+  issuerWallet: 'Issuer Wallet',
+  transactionHash: 'Transaction Hash',
+  metadataUri: 'Metadata URI',
+  documentUri: 'Document URI',
+
+  // Status
+  statusLabel: 'Status',
+  active: 'Active',
+  expired: 'Expired',
+  revoked: 'Revoked',
+
+  // Loading & Error States
+  loadingCertificate: 'Loading certificate details...',
+  certificateNotFound: 'Certificate not found',
+  errorLoadingCertificate: 'Error loading certificate details',
+
+  // Actions
+  viewDocument: 'View Document',
+  viewMetadata: 'View Metadata',
+
+  // Revoke
+  revocationReason: 'Revocation Reason',
+  revokeCertificate: 'Revoke Certificate',
+  revokeCertificateTitle: 'Revoke Certificate',
+  revokeCertificateDescription:
+    'Revoke this certificate from the blockchain. This action cannot be undone.',
+  revokeWarning: 'Warning: This action cannot be undone',
+  revokeWarningDescription:
+    'The certificate will be permanently revoked on the blockchain and cannot be recovered.',
+  revocationReasonPlaceholder: 'Enter the reason for revoking this certificate...',
+  revocationReasonHint:
+    'The revocation reason will be stored on the blockchain and cannot be changed.',
+  reasonRequired: 'Please enter a reason for revocation',
+  validationError: 'Validation Error',
+  revoking: 'Revoking...',
+  revokeSuccess: 'Revocation Successful',
+  revokeSuccessDescription: 'Certificate has been revoked successfully',
+  revokeFailed: 'Revocation Failed',
+  revokeFailedDescription: 'Unable to revoke certificate. Please try again.',
 } as const;
 
 export default certificates;

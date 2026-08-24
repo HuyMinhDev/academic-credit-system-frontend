@@ -23,7 +23,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useDebounce } from '@/hooks/use-debounce';
-import { Search, Plus, RefreshCw, Eye, Download } from 'lucide-react';
+import { Search, Plus, RefreshCw, Eye, Download, InfoIcon, BadgeX } from 'lucide-react';
 import { useDeleteUser } from '@/hooks';
 import { extractErrorMessage } from '@/lib/errors';
 import { message, notification } from 'antd';
@@ -34,6 +34,8 @@ import { CertificateHistoryEvent } from '@/types/certificateHistory';
 import { formatVietnamDate, formatVietnamDateOnly } from '@/lib';
 import { UserSelect } from '.';
 import { useCreateCertificate } from '@/hooks/use-certificate';
+import { CertificateDetailModal } from './certificate-detail-modal';
+import { RevokeCertificateModal } from './revoke-certificate-modal';
 import { DatePicker } from '@/components/ui/date-picker';
 
 const PINATA_GATEWAY = 'https://lavender-hollow-yak-968.mypinata.cloud';
@@ -56,6 +58,10 @@ export function CertificateList() {
   const { t, isHydrated } = useI18n();
   const [search, setSearch] = React.useState('');
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+  const [isDetailModalOpen, setIsDetailModalOpen] = React.useState(false);
+  const [isRevokeModalOpen, setIsRevokeModalOpen] = React.useState(false);
+  const [selectedCertificateCode, setSelectedCertificateCode] = React.useState<string | null>(null);
+  const [selectedTokenId, setSelectedTokenId] = React.useState<string>('');
   const [currentPage, setCurrentPage] = React.useState(1);
   const [limit] = React.useState(10);
   const [dateExpiresAt, setDateExpiresAt] = React.useState<Date | undefined>(new Date());
@@ -145,12 +151,6 @@ export function CertificateList() {
       notification.error({
         title: extractErrorMessage(err),
       });
-    },
-  });
-
-  const deleteMutation = useDeleteUser({
-    onError: (err) => {
-      message.error(extractErrorMessage(err));
     },
   });
 
@@ -614,7 +614,7 @@ export function CertificateList() {
                         const uri = resolveDocumentUri(certificate.payload?.document_uri);
                         if (uri) window.open(uri, '_blank', 'noopener,noreferrer');
                       }}
-                      disabled={!certificate.payload?.document_uri || deleteMutation.isPending}
+                      disabled={!certificate.payload?.document_uri}
                       className="text-destructive hover:text-destructive cursor-pointer"
                     >
                       <Eye className="h-4 w-4 text-black" />
@@ -644,10 +644,37 @@ export function CertificateList() {
                           window.open(uri, '_blank', 'noopener,noreferrer');
                         }
                       }}
-                      disabled={!certificate.payload?.document_uri || deleteMutation.isPending}
+                      disabled={!certificate.payload?.document_uri}
                       className="text-destructive hover:text-destructive cursor-pointer"
                     >
                       <Download className="h-4 w-4 text-black" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        if (certificate.certificate_code) {
+                          setSelectedCertificateCode(certificate.certificate_code);
+                          setIsDetailModalOpen(true);
+                        }
+                      }}
+                      className="text-destructive hover:text-destructive cursor-pointer"
+                    >
+                      <InfoIcon className="h-4 w-4 text-black" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        if (certificate.certificate_id && certificate.certificate_code) {
+                          setSelectedTokenId(certificate.certificate_id.toString());
+                          setSelectedCertificateCode(certificate.certificate_code);
+                          setIsRevokeModalOpen(true);
+                        }
+                      }}
+                      className="text-destructive hover:text-destructive cursor-pointer"
+                    >
+                      <BadgeX className="h-4 w-4 text-destructive" />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -670,6 +697,22 @@ export function CertificateList() {
           className="flex-col gap-6"
         />
       )}
+
+      <CertificateDetailModal
+        open={isDetailModalOpen}
+        onOpenChange={setIsDetailModalOpen}
+        certificateCode={selectedCertificateCode ?? ''}
+      />
+
+      <RevokeCertificateModal
+        open={isRevokeModalOpen}
+        onOpenChange={setIsRevokeModalOpen}
+        tokenId={selectedTokenId}
+        certificateCode={selectedCertificateCode ?? ''}
+        onSuccess={() => {
+          refetch();
+        }}
+      />
     </div>
   );
 }

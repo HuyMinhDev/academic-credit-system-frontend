@@ -44,3 +44,7 @@ export interface QueryParamsCertificateHistory {
   keyword?: string;
   type?: 'issued' | 'revoked';
 }
+
+export interface QueryParamsCertificateLookup {
+  certificate_code?: string;
+}

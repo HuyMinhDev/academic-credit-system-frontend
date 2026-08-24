@@ -5,7 +5,7 @@ const certificates = {
   pageSubtitle: 'Quản lý các chứng chỉ được cấp cho học viên trong hệ thống',
   certificatesList: 'Danh sách chứng chỉ',
   certificateHistories: 'Lịch sử cấp và thu hồi chứng chỉ',
-  certificatesListDescription: 'Tìm kiếm, thêm mới hoặc xóa chứng chỉ',
+  certificatesListDescription: 'Tìm kiếm chứng chỉ',
   manageYourCertificates: 'Quản lý và giám sát danh sách chứng chỉ trong hệ thống',
 
   // Actions
@@ -102,6 +102,74 @@ const certificates = {
   downloadFailed: 'Không thể tải xuống',
   viewSuccess: 'Đã mở chứng chỉ trong tab mới',
   createCertificateSuccess: 'Tạo chứng chỉ thành công',
+
+  // Certificate Detail Modal
+  certificateDetailTitle: 'Chi tiết chứng chỉ',
+  certificateDetailDescription: 'Xem thông tin chi tiết về chứng chỉ này',
+
+  // Holder Information Section
+  holderInformation: 'Thông tin người nhận',
+  holderFullName: 'Họ và tên',
+  studentCode: 'Mã sinh viên',
+  programName: 'Tên chương trình',
+  major: 'Chuyên ngành',
+  degreeType: 'Loại bằng',
+  classification: 'Xếp loại',
+  gpa: 'Điểm GPA',
+  graduationYear: 'Năm tốt nghiệp',
+
+  // Certificate Information Section
+  certificateInformation: 'Thông tin chứng chỉ',
+  certificateCode: 'Mã chứng chỉ',
+  tokenId: 'Token ID',
+  issueDecisionNumber: 'Số quyết định',
+  issueDate: 'Ngày cấp bằng',
+  issuedAt: 'Ngày phát hành',
+  expiresAt: 'Ngày hết hạn',
+
+  // Blockchain Information Section
+  blockchainInformation: 'Thông tin Blockchain',
+  certificateCodeHash: 'Hash mã chứng chỉ',
+  documentHash: 'Hash tài liệu',
+  holderWallet: 'Ví người nhận',
+  issuerWallet: 'Ví người phát hành',
+  transactionHash: 'Hash giao dịch',
+  metadataUri: 'Metadata URI',
+  documentUri: 'Document URI',
+
+  // Status
+  statusLabel: 'Trạng thái',
+  active: 'Đang hiệu lực',
+  expired: 'Đã hết hạn',
+  revoked: 'Đã thu hồi',
+
+  // Loading & Error States
+  loadingCertificate: 'Đang tải thông tin chứng chỉ...',
+  certificateNotFound: 'Không tìm thấy chứng chỉ',
+  errorLoadingCertificate: 'Lỗi khi tải thông tin chứng chỉ',
+
+  // Actions
+  viewDocument: 'Xem tài liệu',
+  viewMetadata: 'Xem Metadata',
+
+  // Revoke
+  revocationReason: 'Lý do thu hồi',
+  revokeCertificate: 'Thu hồi chứng chỉ',
+  revokeCertificateTitle: 'Thu hồi chứng chỉ',
+  revokeCertificateDescription:
+    'Thu hồi chứng chỉ này khỏi blockchain. Hành động này không thể hoàn tác.',
+  revokeWarning: 'Cảnh báo: Hành động không thể hoàn tác',
+  revokeWarningDescription:
+    'Chứng chỉ sẽ bị thu hồi vĩnh viễn trên blockchain và không thể khôi phục.',
+  revocationReasonPlaceholder: 'Nhập lý do thu hồi chứng chỉ...',
+  revocationReasonHint: 'Lý do thu hồi sẽ được lưu trữ trên blockchain và không thể thay đổi.',
+  reasonRequired: 'Vui lòng nhập lý do thu hồi',
+  validationError: 'Lỗi xác thực',
+  revoking: 'Đang thu hồi...',
+  revokeSuccess: 'Thu hồi thành công',
+  revokeSuccessDescription: 'Chứng chỉ đã được thu hồi thành công',
+  revokeFailed: 'Thu hồi thất bại',
+  revokeFailedDescription: 'Không thể thu hồi chứng chỉ. Vui lòng thử lại.',
 } as const;
 
 export default certificates;
