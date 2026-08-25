@@ -37,6 +37,14 @@ import { useCreateCertificate } from '@/hooks/use-certificate';
 import { CertificateDetailModal } from './certificate-detail-modal';
 import { RevokeCertificateModal } from './revoke-certificate-modal';
 import { DatePicker } from '@/components/ui/date-picker';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { CertificateHistoryEventType } from '@/types/certificate';
 
 const PINATA_GATEWAY = 'https://lavender-hollow-yak-968.mypinata.cloud';
 
@@ -66,6 +74,7 @@ export function CertificateList() {
   const [limit] = React.useState(10);
   const [dateExpiresAt, setDateExpiresAt] = React.useState<Date | undefined>(new Date());
   const [dateIssueDate, setDateIssueDate] = React.useState<Date | undefined>(new Date());
+  const [statusFilterCertificate, setStatusFilterCertificate] = React.useState<CertificateHistoryEventType | 'all'>('all');
 
   const classificationOptions = React.useMemo(
     () => [
@@ -118,6 +127,7 @@ export function CertificateList() {
     page: currentPage,
     limit,
     ...(trimmedSearch ? { keyword: trimmedSearch } : {}),
+    ...(statusFilterCertificate !== 'all' ? { type: statusFilterCertificate } : {}),
   });
 
   const certificateHistory = certificate?.data?.events ?? [];
@@ -201,15 +211,29 @@ export function CertificateList() {
           />
         </div>
 
-        <div className="flex gap-2 w-full sm:w-auto">
-          <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
+        <div className="flex gap-2 items-center w-full sm:w-auto">
+        <Select
+        
+            value={statusFilterCertificate}
+            onValueChange={(value) => setStatusFilterCertificate(value as CertificateHistoryEventType | 'all')}
+          >
+            <SelectTrigger className="w-[160px]">
+              <SelectValue placeholder={t('campaigns:status')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{"Tất cả "}</SelectItem>
+              <SelectItem value="Issued">{"Đã cấp chứng chỉ "}</SelectItem>
+              <SelectItem value="Revoked">{"Đã thu hồi chứng chỉ "}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button className="cursor-pointer h-[40px]" variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
             {t('certificates:refresh')}
           </Button>
 
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button size="sm" className="bg-sidebar-active text-white">
+              <Button size="sm" className="bg-sidebar-active text-white cursor-pointer h-[40px]">
                 <Plus className="h-4 w-4 mr-2" />
                 {t('certificates:addCertificate')}
               </Button>

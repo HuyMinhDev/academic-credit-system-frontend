@@ -1,5 +1,5 @@
 import { certificateService } from '@/services/certificate.service';
-import { QueryParamsCertificateLookup } from '@/types';
+import { QueryParamsCertificateLookup, VerifyCertificateRequest, VerifyCertificateResponse } from '@/types';
 import {
   CertificateDetailResponse,
   RevokeCertificateRequest,
@@ -40,6 +40,18 @@ export function useRevokeCertificate(
 ) {
   return useMutation({
     mutationFn: (payload) => certificateService.revokeCertificate(payload),
+    ...options,
+  });
+}
+
+export function useVerifyCertificate(
+  options?: Omit<
+    UseMutationOptions<VerifyCertificateResponse, Error, VerifyCertificateRequest>,
+    'mutationFn'
+  >
+) {
+  return useMutation({
+    mutationFn: (payload) => certificateService.verifyCertificate(payload),
     ...options,
   });
 }

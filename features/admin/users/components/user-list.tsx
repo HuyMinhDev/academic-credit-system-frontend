@@ -26,13 +26,16 @@ import {
 } from '@/components/ui/dialog';
 import { useDebounce } from '@/hooks/use-debounce';
 import { Search, Plus, RefreshCw, Trash2, Edit } from 'lucide-react';
-import { useUsers, useCreateUser, useDeleteUser } from '@/hooks';
+import { useUsers, useCreateUser, useDeleteUser, useUpdateUser } from '@/hooks';
 import { extractErrorMessage } from '@/lib/errors';
 import { Avatar, message } from 'antd';
 import type { ListUsersResponse } from '@/types';
 import { GenericPagination } from '@/components/layout/GenericPagination';
 import { useI18n } from '@/hooks/useI18n';
 import { ModalDelete } from '@/components/ui/modal-delete';
+import { DatePicker } from '@/components/ui/date-picker';
+import { formatVietnamDateOnly } from '@/lib';
+import { useAuthStore } from '@/stores';
 
 const roleColors: Record<
   string,
@@ -49,20 +52,51 @@ const roleLabelKeys: Record<string, string> = {
   super_admin: 'users:role_super_admin',
 };
 
+type UserFormData = {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  birth_day: string;
+  gender: 'male' | 'female' | 'other';
+  role: 'student' | 'school_admin' | 'super_admin';
+  organization_id: number;
+  wallet_address: string;
+};
+
+const emptyForm = (organization_id: number): UserFormData => ({
+  name: '',
+  email: '',
+  phone: '',
+  password: '',
+  birth_day: '',
+  gender: 'male',
+  role: 'student',
+  organization_id,
+  wallet_address: '',
+});
+
 export function UserList() {
   const { t } = useI18n();
   const [search, setSearch] = React.useState('');
-  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
   const [currentPage, setCurrentPage] = React.useState(1);
   const [pageSize] = React.useState(10);
-  const [newUser, setNewUser] = React.useState({
-    name: '',
-    email: '',
-    role: 'student' as 'student' | 'school_admin' | 'super_admin',
-  });
-  const [userToDelete, setUserToDelete] = React.useState<ListUsersResponse['items'][number] | null>(
-    null
+  const currentUser = useAuthStore((state) => state.user);
+
+  const [isCreateOpen, setIsCreateOpen] = React.useState(false);
+  const [editingUser, setEditingUser] = React.useState<ListUsersResponse['items'][number] | null>(null);
+  const [userToDelete, setUserToDelete] = React.useState<ListUsersResponse['items'][number] | null>(null);
+
+  const [createForm, setCreateForm] = React.useState<UserFormData>(() =>
+    emptyForm(currentUser?.organization_id ?? 1)
   );
+  const [createDateBirthDay, setCreateDateBirthDay] = React.useState<Date | undefined>(undefined);
+
+  const [editForm, setEditForm] = React.useState<UserFormData>(() =>
+    emptyForm(currentUser?.organization_id ?? 1)
+  );
+  const [editDateBirthDay, setEditDateBirthDay] = React.useState<Date | undefined>(undefined);
+
   const debouncedSearch = useDebounce(search, 300);
 
   const {
@@ -78,8 +112,24 @@ export function UserList() {
 
   const createMutation = useCreateUser({
     onSuccess: () => {
-      setIsDialogOpen(false);
-      setNewUser({ name: '', email: '', role: 'student' });
+      setIsCreateOpen(false);
+      setCreateForm(emptyForm(currentUser?.organization_id ?? 1));
+      setCreateDateBirthDay(undefined);
+      refetch();
+      message.success(t('users:createUserSuccess'));
+    },
+    onError: (err) => {
+      message.error(extractErrorMessage(err));
+    },
+  });
+
+  const updateMutation = useUpdateUser({
+    onSuccess: () => {
+      setEditingUser(null);
+      setEditForm(emptyForm(currentUser?.organization_id ?? 1));
+      setEditDateBirthDay(undefined);
+      refetch();
+      message.success(t('users:updateUserSuccess'));
     },
     onError: (err) => {
       message.error(extractErrorMessage(err));
@@ -91,6 +141,27 @@ export function UserList() {
       message.error(extractErrorMessage(err));
     },
   });
+
+  const handleEditClick = (user: ListUsersResponse['items'][number]) => {
+    setEditingUser(user);
+    setEditForm({
+      name: user.name ?? '',
+      email: user.email ?? '',
+      phone: user.phone ?? '',
+      password: '',
+      birth_day: user.birth_day ?? '',
+      gender: ((user.gender as 'male' | 'female' | 'other') ?? 'male'),
+      role: user.role ?? 'student',
+      organization_id: user.organization_id ?? currentUser?.organization_id ?? 1,
+      wallet_address: user.wallet_address ?? '',
+    });
+    if (user.birth_day) {
+      const parsed = new Date(user.birth_day);
+      setEditDateBirthDay(isNaN(parsed.getTime()) ? undefined : parsed);
+    } else {
+      setEditDateBirthDay(undefined);
+    }
+  };
 
   const items: ListUsersResponse['items'] = usersData?.items ?? [];
 
@@ -108,14 +179,14 @@ export function UserList() {
         </div>
 
         <div className="flex gap-2 w-full sm:w-auto">
-          <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
+          <Button className="cursor-pointer" variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
             {t('users:refresh')}
           </Button>
 
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
             <DialogTrigger asChild>
-              <Button size="sm" className="bg-sidebar-active text-white">
+              <Button size="sm" className="bg-sidebar-active text-white cursor-pointer">
                 <Plus className="h-4 w-4 mr-2" />
                 {t('users:addUser')}
               </Button>
@@ -125,66 +196,86 @@ export function UserList() {
                 <DialogTitle>{t('users:addUserDialogTitle')}</DialogTitle>
                 <DialogDescription>{t('users:addUserDialogDescription')}</DialogDescription>
               </DialogHeader>
-              <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <Label htmlFor="name">{t('users:fullName')}</Label>
-                  <Input
-                    id="name"
-                    value={newUser.name}
-                    onChange={(event) =>
-                      setNewUser({ ...newUser, name: (event.target as HTMLInputElement).value })
-                    }
-                    placeholder={t('users:fullNamePlaceholder')}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email">{t('users:email')}</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={newUser.email}
-                    onChange={(event) =>
-                      setNewUser({ ...newUser, email: (event.target as HTMLInputElement).value })
-                    }
-                    placeholder={t('users:emailPlaceholder')}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="role">{t('users:role')}</Label>
-                  <select
-                    id="role"
-                    value={newUser.role}
-                    onChange={(e) =>
-                      setNewUser({
-                        ...newUser,
-                        role: e.target.value as 'student' | 'school_admin' | 'super_admin',
-                      })
-                    }
-                    className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
-                  >
-                    <option value="student">{t('users:role_student')}</option>
-                    <option value="school_admin">{t('users:role_school_admin')}</option>
-                    <option value="super_admin">{t('users:role_super_admin')}</option>
-                  </select>
-                </div>
-              </div>
+              <UserFormFields
+                form={createForm}
+                setForm={setCreateForm}
+                dateBirthDay={createDateBirthDay}
+                setDateBirthDay={setCreateDateBirthDay}
+                showPassword
+                action='create'
+              />
               <DialogFooter>
-                <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+                <Button variant="outline" onClick={() => setIsCreateOpen(false)}>
                   {t('users:cancel')}
                 </Button>
                 <Button
                   onClick={() =>
                     createMutation.mutate({
-                      name: newUser.name,
-                      email: newUser.email,
-                      password: 'changeme',
-                      role: newUser.role,
+                      name: createForm.name,
+                      email: createForm.email,
+                      password: createForm.password,
+                      phone: createForm.phone,
+                      birth_day: createForm.birth_day,
+                      gender: createForm.gender,
+                      role: createForm.role,
+                      organization_id: createForm.organization_id,
+                      wallet_address: createForm.wallet_address,
                     })
                   }
-                  disabled={!newUser.name || !newUser.email || createMutation.isPending}
+                  disabled={
+                    !createForm.name ||
+                    !createForm.email ||
+                    !createForm.password ||
+                    createMutation.isPending
+                  }
                   isLoading={createMutation.isPending}
                 >
                   {t('users:createUser')}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog
+            open={editingUser !== null}
+            onOpenChange={(open) => !open && setEditingUser(null)}
+          >
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{t('users:editUserDialogTitle')}</DialogTitle>
+                <DialogDescription>{t('users:editUserDialogDescription')}</DialogDescription>
+              </DialogHeader>
+              <UserFormFields
+                form={editForm}
+                setForm={setEditForm}
+                dateBirthDay={editDateBirthDay}
+                setDateBirthDay={setEditDateBirthDay}
+                showPassword={false}
+                action='update'
+              />
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setEditingUser(null)}>
+                  {t('users:cancel')}
+                </Button>
+                <Button
+                  onClick={() => {
+                    if (!editingUser) return;
+                    updateMutation.mutate({
+                      id: String(editingUser.id),
+                      payload: {
+                        name: editForm.name,
+                        phone: editForm.phone,
+                        birth_day: editForm.birth_day,
+                        gender: editForm.gender,
+                        role: editForm.role,
+                        wallet_address: editForm.wallet_address,
+                      },
+                    });
+                  }}
+                  disabled={!editForm.name || updateMutation.isPending}
+                  isLoading={updateMutation.isPending}
+                >
+                  {t('users:saveUser')}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -271,8 +362,9 @@ export function UserList() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      disabled={deleteMutation.isPending}
-                      className="text-destructive hover:text-destructive"
+                      disabled={deleteMutation.isPending || updateMutation.isPending}
+                      className="cursor-pointer"
+                      onClick={() => handleEditClick(user)}
                     >
                       <Edit className="h-4 w-4 text-orange-500" />
                     </Button>
@@ -281,7 +373,7 @@ export function UserList() {
                       size="sm"
                       onClick={() => setUserToDelete(user)}
                       disabled={deleteMutation.isPending}
-                      className="text-destructive hover:text-destructive"
+                      className="cursor-pointer text-destructive hover:text-destructive"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -321,6 +413,149 @@ export function UserList() {
           }
         }}
       />
+    </div>
+  );
+}
+
+type UserFormFieldsProps = {
+  form: UserFormData;
+  setForm: React.Dispatch<React.SetStateAction<UserFormData>>;
+  dateBirthDay: Date | undefined;
+  setDateBirthDay: React.Dispatch<React.SetStateAction<Date | undefined>>;
+  showPassword: boolean;
+  action: 'create' | 'update';
+};
+
+function UserFormFields({
+  form,
+  setForm,
+  dateBirthDay,
+  setDateBirthDay,
+  showPassword,
+  action
+}: UserFormFieldsProps) {
+  const { t } = useI18n();
+
+  return (
+    <div className="space-y-4 py-4">
+      <div className="space-y-2">
+        <Label htmlFor="name">{t('users:fullName')}</Label>
+        <Input
+          id="name"
+          value={form.name}
+          onChange={(event) =>
+            setForm({ ...form, name: (event.target as HTMLInputElement).value })
+          }
+          placeholder={t('users:fullNamePlaceholder')}
+        />
+      </div>
+      <div className="space-y-2">
+          <Label htmlFor="email">{t('users:email')}</Label>
+          <Input
+            disabled={action === 'update'}
+            id="email"
+            type="email"
+            value={form.email}
+            onChange={(event) =>
+              setForm({ ...form, email: (event.target as HTMLInputElement).value })
+            }
+            placeholder={t('users:emailPlaceholder')}
+          />
+        </div>
+      <div className="flex flex-row gap-2">
+        {showPassword && (
+          <div className="space-y-2 w-full">
+            <Label htmlFor="password">{t('users:password')}</Label>
+            <Input
+              id="password"
+              type="password"
+              value={form.password}
+              onChange={(event) =>
+                setForm({ ...form, password: (event.target as HTMLInputElement).value })
+              }
+              placeholder={t('users:passwordPlaceholder')}
+            />
+          </div>
+        )}
+        <div className="space-y-2 w-full">
+          <Label htmlFor="phone">{t('users:phone')}</Label>
+          <Input
+            id="phone"
+            value={form.phone}
+            onChange={(event) =>
+              setForm({ ...form, phone: (event.target as HTMLInputElement).value })
+            }
+            placeholder={t('users:phonePlaceholder')}
+          />
+        </div>
+      </div>
+      <div className="flex flex-row gap-2">
+        <div className="space-y-2 w-full">
+          <Label htmlFor="birth_day">{t('users:birthDay')}</Label>
+          <DatePicker
+            id="birth_day"
+            value={dateBirthDay}
+            disablePast={false}
+            disableFuture={true}
+            onChange={(date) => {
+              setDateBirthDay(date);
+              if (date) {
+                setForm({ ...form, birth_day: formatVietnamDateOnly(date) });
+              } else {
+                setForm({ ...form, birth_day: '' });
+              }
+            }}
+            placeholder={t('users:birthDayPlaceholder')}
+          />
+        </div>
+        <div className="space-y-2 w-full">
+          <Label htmlFor="gender">{t('users:gender')}</Label>
+          <select
+            id="gender"
+            value={form.gender}
+            onChange={(e) =>
+              setForm({ ...form, gender: e.target.value as 'male' | 'female' | 'other' })
+            }
+            className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+          >
+            <option value="male">{t('users:gender_male')}</option>
+            <option value="female">{t('users:gender_female')}</option>
+            <option value="other">{t('users:gender_other')}</option>
+          </select>
+        </div>
+      </div>
+      <div className="flex flex-row gap-2">
+        <div className="space-y-2 w-full">
+          <Label htmlFor="role">{t('users:role')}</Label>
+          <select
+            id="role"
+            value={form.role}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                role: e.target.value as 'student' | 'school_admin' | 'super_admin',
+              })
+            }
+            className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+          >
+            <option value="student">{t('users:role_student')}</option>
+            <option value="school_admin">{t('users:role_school_admin')}</option>
+            <option value="super_admin">{t('users:role_super_admin')}</option>
+          </select>
+        </div>
+        <div className="space-y-2 w-full">
+          <Label htmlFor="wallet_address">{t('users:walletAddress')}</Label>
+          <Input
+            disabled={action === 'update'}
+            id="wallet_address"
+            value={form.wallet_address}
+            onChange={(event) =>
+              setForm({ ...form, wallet_address: (event.target as HTMLInputElement).value })
+            }
+            placeholder={t('users:walletAddressPlaceholder')}
+          />
+        </div>
+      </div>
     </div>
   );
 }

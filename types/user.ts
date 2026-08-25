@@ -1,5 +1,5 @@
 export type UserRole = 'ADMIN' | 'USER' | 'GUEST';
-export type Gender = 'MALE' | 'FEMALE' | 'OTHER';
+export type Gender = 'male' | 'female' | 'other';
 export type Language = 'EN' | 'VI';
 
 export interface UserProfileDetail {
@@ -42,15 +42,25 @@ export interface User {
 }
 
 export interface CreateUserPayload {
-  email: string;
   name: string;
+  email: string;
   password: string;
+  phone?: string;
+  birth_day?: string;
+  gender?: Gender;
   role?: 'student' | 'school_admin' | 'super_admin';
+  organization_id?: number;
+  wallet_address?: string;
 }
 
 export interface UpdateUserPayload {
   name?: string;
   avatar?: string;
+  phone?: string;
+  birth_day?: string;
+  gender?: Gender;
+  role?: 'student' | 'school_admin' | 'super_admin';
+  wallet_address?: string;
 }
 
 // New types for user

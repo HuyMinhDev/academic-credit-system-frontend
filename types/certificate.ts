@@ -72,3 +72,9 @@ export interface RevokeCertificateResponse {
     tx_hash: string;
   };
 }
+
+export enum CertificateHistoryEventType {
+  ISSUED = 'Issued',
+  REVOKED = 'Revoked',
+  EXPIRED = 'Expired',
+}

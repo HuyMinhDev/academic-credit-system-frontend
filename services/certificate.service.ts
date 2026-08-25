@@ -4,6 +4,8 @@ import type {
   QueryParamsCertificateHistory,
   QueryParamsCertificateLookup,
   QueryParamsUser,
+  VerifyCertificateRequest,
+  VerifyCertificateResponse,
 } from '@/types/api';
 import {
   CertificateDetailResponse,
@@ -17,6 +19,7 @@ const ENDPOINTS = {
   CREATE_CERTIFICATE: '/blockchain/certificates',
   LOOKUP_CERTIFICATE: '/blockchain/certificates/lookup',
   REVOKE_CERTIFICATE: '/blockchain/certificates/revoke',
+  VERIFY_CERTIFICATE: '/blockchain/certificates/verify',
 } as const;
 
 export const certificateService = {
@@ -48,11 +51,7 @@ export const certificateService = {
     return apiClient.post<RevokeCertificateResponse>(ENDPOINTS.REVOKE_CERTIFICATE, payload);
   },
 
-  //   async updateUser(id: string, payload: UpdateUserPayload): Promise<User> {
-  //     return apiClient.patch<User>(ENDPOINTS.UPDATE(id), payload);
-  //   },
-
-  //   async deleteUser(id: string): Promise<void> {
-  //     await apiClient.delete(ENDPOINTS.DELETE(id));
-  //   },
+  async verifyCertificate(payload: VerifyCertificateRequest): Promise<VerifyCertificateResponse> {
+    return apiClient.post<VerifyCertificateResponse>(ENDPOINTS.VERIFY_CERTIFICATE, payload);
+  },
 };

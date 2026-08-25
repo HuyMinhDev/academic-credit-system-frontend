@@ -24,11 +24,32 @@ const users = {
   addUserDialogTitle: 'Thêm học viên mới',
   addUserDialogDescription: 'Tạo tài khoản học viên mới trong hệ thống.',
 
+  // Dialog (edit user)
+  editUserDialogTitle: 'Chỉnh sửa học viên',
+  editUserDialogDescription: 'Cập nhật thông tin học viên',
+  saveUser: 'Lưu',
+  updateUserSuccess: 'Cập nhật học viên thành công',
+
+  // Notifications
+  createUserSuccess: 'Tạo học viên thành công',
+
   // Form fields
   fullName: 'Họ và tên',
   fullNamePlaceholder: 'Nhập họ và tên',
   email: 'Email',
   emailPlaceholder: 'Nhập địa chỉ email',
+  password: 'Mật khẩu',
+  passwordPlaceholder: 'Nhập mật khẩu',
+  phone: 'Số điện thoại',
+  phonePlaceholder: 'VD: 0912345678',
+  birthDay: 'Ngày sinh',
+  birthDayPlaceholder: 'Chọn ngày sinh',
+  gender: 'Giới tính',
+  gender_male: 'Nam',
+  gender_female: 'Nữ',
+  gender_other: 'Khác',
+  walletAddress: 'Địa chỉ ví',
+  walletAddressPlaceholder: '0x...',
   role: 'Vai trò',
 
   // Table headers

@@ -18,6 +18,12 @@ import vi_users from './locales/vi/users';
 import en_users from './locales/en/users';
 import vi_certificates from './locales/vi/certificates';
 import en_certificates from './locales/en/certificates';
+import vi_verifyCertificate from './locales/vi/verifyCertificate';
+import en_verifyCertificate from './locales/en/verifyCertificate';
+import vi_sidebar from './locales/vi/sidebar';
+import en_sidebar from './locales/en/sidebar';
+import vi_auth from './locales/vi/auth';
+import en_auth from './locales/en/auth';
 
 export const SUPPORTED_LANGUAGES = ['vi', 'en'] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
@@ -33,6 +39,9 @@ const resources = {
     settings: vi_settings,
     users: vi_users,
     certificates: vi_certificates,
+    verifyCertificate: vi_verifyCertificate,
+    sidebar: vi_sidebar,
+    auth: vi_auth,
   },
   en: {
     common: en_common,
@@ -43,6 +52,9 @@ const resources = {
     settings: en_settings,
     users: en_users,
     certificates: en_certificates,
+    verifyCertificate: en_verifyCertificate,
+    sidebar: en_sidebar,
+    auth: en_auth,
   },
 };
 
@@ -72,6 +84,9 @@ if (!i18n.isInitialized) {
         'settings',
         'users',
         'certificates',
+        'verifyCertificate',
+        'sidebar',
+        'auth',
       ],
       defaultNS: 'common',
       returnNull: false,

@@ -25,8 +25,8 @@ export function Header({ className }: HeaderProps) {
     >
       <div className="container flex h-16 items-center justify-between px-4 mx-auto">
         <div className="flex items-center gap-8">
-          <Link href="/admin/dashboard" className="flex items-center space-x-2">
-            <span className="text-xl font-bold">Abc Edu Apps</span>
+          <Link href="/" className="flex items-center space-x-2">
+            <span className="text-xl font-bold">App Blockchain Certificate</span>
           </Link>
         </div>
 
@@ -39,9 +39,9 @@ export function Header({ className }: HeaderProps) {
           >
             Login
           </Button>
-          <Button size="sm" className="hidden md:flex bg-sidebar-active text-white">
+          {/* <Button size="sm" className="hidden md:flex bg-sidebar-active text-white">
             Get Started
-          </Button>
+          </Button> */}
 
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild className="md:hidden">

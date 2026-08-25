@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Building2,
   BadgeCheck,
+  ShieldCheck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -21,53 +22,58 @@ import {
   SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { useI18n } from '@/hooks/useI18n';
 
-const adminNavItems = [
-  // {
-  //   title: 'Dashboard',
-  //   href: '/admin/dashboard',
-  //   icon: LayoutDashboard,
-  // },
-  {
-    title: 'Brands',
-    href: '/admin/brands',
-    icon: Building2,
-  },
-  {
-    title: 'Campaigns',
-    href: '/admin/campaigns',
-    icon: Megaphone,
-  },
-  {
-    title: 'Học viên',
-    href: '/admin/users',
-    icon: Users,
-  },
-  {
-    title: 'Chứng chỉ',
-    href: '/admin/certificate',
-    icon: BadgeCheck,
-  },
-  {
-    title: 'Documents',
-    href: '/admin/documents',
-    icon: FileText,
-  },
-];
+export function AppSidebar() {
+  const { t } = useI18n();
 
-const settingsNavItems = [
-  {
-    title: 'Settings',
-    href: '/admin/settings',
-    icon: Settings,
-  },
-  // {
-  //   title: 'Notifications',
-  //   href: '/admin/notifications',
-  //   icon: Bell,
-  //   badge: 3,
-  // },
-];
+  const adminNavItems = React.useMemo(
+    () => [
+      {
+        title: t('sidebar:students'),
+        href: '/admin/users',
+        icon: Users,
+      },
+      {
+        title: t('sidebar:certificates'),
+        href: '/admin/certificate',
+        icon: BadgeCheck,
+      },
+      {
+        title: t('sidebar:verifyCertificate'),
+        href: '/admin/verify-certificate',
+        icon: ShieldCheck,
+      },
+    ],
+    [t]
+  );
+
+  const settingsNavItems = React.useMemo(
+    () => [
+      {
+        title: t('sidebar:settings'),
+        href: '/admin/settings',
+        icon: Settings,
+      },
+    ],
+    [t]
+  );
+
+  return (
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+      <SidebarHeader>
+        <AppHeader />
+      </SidebarHeader>
+
+      <SidebarContent className="h-[75%]">
+        <NavGroup title={t('sidebar:navMain')} items={adminNavItems} />
+        <NavGroup title={t('sidebar:navSystem')} items={settingsNavItems} />
+      </SidebarContent>
+
+      <SidebarRail />
+    </Sidebar>
+  );
+}
 
 interface NavGroupProps {
   title?: string;
@@ -117,6 +123,7 @@ function NavGroup({ title, items, defaultOpen = true }: NavGroupProps) {
 }
 
 function AppHeader() {
+  const { t } = useI18n();
   const { state } = useSidebar();
   const isCollapsed = state === 'collapsed';
 
@@ -127,29 +134,12 @@ function AppHeader() {
       </div>
       {!isCollapsed && (
         <div className="flex flex-col gap-0.5 overflow-hidden transition-all duration-200 ease-in-out">
-          <span className="text-sm font-bold whitespace-nowrap">Abc Edu Apps</span>
+          <span className="text-sm font-bold whitespace-nowrap">{t('sidebar:appName')}</span>
           <span className="text-xs text-sidebar-accent-foreground/60 whitespace-nowrap">
-            Management
+            {t('sidebar:management')}
           </span>
         </div>
       )}
     </Link>
-  );
-}
-
-export function AppSidebar() {
-  return (
-    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
-      <SidebarHeader>
-        <AppHeader />
-      </SidebarHeader>
-
-      <SidebarContent className="h-[75%]">
-        <NavGroup title="Main" items={adminNavItems} />
-        <NavGroup title="System" items={settingsNavItems} />
-      </SidebarContent>
-
-      <SidebarRail />
-    </Sidebar>
   );
 }

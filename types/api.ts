@@ -1,3 +1,5 @@
+import { CertificateHistoryEventType } from "./certificate";
+
 export interface ApiResponse<T = unknown> {
   data: T;
   message?: string;
@@ -42,9 +44,50 @@ export interface QueryParamsCertificateHistory {
   sortOrder?: 'asc' | 'desc';
   certificate_code?: string;
   keyword?: string;
-  type?: 'issued' | 'revoked';
+  type?: CertificateHistoryEventType;
 }
 
 export interface QueryParamsCertificateLookup {
   certificate_code?: string;
+}
+
+export interface VerifyCertificateRequest {
+  certificate_code: string;
+}
+
+export interface VerifyCertificateOnChain {
+  certificate_code_hash: string;
+  document_hash: string;
+  issuer: string;
+  issued_at: string;
+  expires_at: string;
+  revoked_at: string;
+  status: string;
+  status_label: string;
+}
+
+export interface VerifyCertificateData {
+  is_valid: boolean;
+  status: string;
+  reason: string;
+  certificate_code: string;
+  token_id: string;
+  issued_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+  document_hash: string;
+  issuer_wallet_address: string;
+  holder_wallet_address: string;
+  metadata_uri: string;
+  document_uri: string;
+  on_chain: VerifyCertificateOnChain;
+  mismatches: string[];
+  verified_at: string;
+}
+
+export interface VerifyCertificateResponse {
+  status: string;
+  statusCode: number;
+  message: string;
+  data: VerifyCertificateData;
 }
