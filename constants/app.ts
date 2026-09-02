@@ -19,6 +19,7 @@ export const ROUTES = {
   SETTINGS: '/settings',
   DASHBOARD: '/admin/dashboard',
   CAMPAIGNS: '/admin/campaigns',
+  USERS: '/admin/users',
 } as const;
 
 export const DEFAULT_PAGINATION = {

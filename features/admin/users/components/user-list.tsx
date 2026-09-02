@@ -62,6 +62,7 @@ type UserFormData = {
   role: 'student' | 'school_admin' | 'super_admin';
   organization_id: number;
   wallet_address: string;
+  user_code: string;
 };
 
 const emptyForm = (organization_id: number): UserFormData => ({
@@ -74,6 +75,7 @@ const emptyForm = (organization_id: number): UserFormData => ({
   role: 'student',
   organization_id,
   wallet_address: '',
+  user_code: '',
 });
 
 export function UserList() {
@@ -154,6 +156,7 @@ export function UserList() {
       role: user.role ?? 'student',
       organization_id: user.organization_id ?? currentUser?.organization_id ?? 1,
       wallet_address: user.wallet_address ?? '',
+      user_code: user.user_code ?? '',
     });
     if (user.birth_day) {
       const parsed = new Date(user.birth_day);
@@ -220,6 +223,7 @@ export function UserList() {
                       role: createForm.role,
                       organization_id: createForm.organization_id,
                       wallet_address: createForm.wallet_address,
+                      user_code: createForm.user_code,
                     })
                   }
                   disabled={
@@ -269,6 +273,7 @@ export function UserList() {
                         gender: editForm.gender,
                         role: editForm.role,
                         wallet_address: editForm.wallet_address,
+                        user_code: editForm.user_code,
                       },
                     });
                   }}
@@ -542,6 +547,18 @@ function UserFormFields({
             <option value="school_admin">{t('users:role_school_admin')}</option>
             <option value="super_admin">{t('users:role_super_admin')}</option>
           </select>
+        </div>
+        <div className="space-y-2 w-full">
+          <Label htmlFor="user_code">{t('users:userCode')}</Label>
+          <Input
+            disabled={action === 'update'}
+            id="user_code"
+            value={form.user_code}
+            onChange={(event) =>
+              setForm({ ...form, user_code: (event.target as HTMLInputElement).value })
+            }
+            placeholder={t('users:userCodePlaceholder')}
+          />
         </div>
         <div className="space-y-2 w-full">
           <Label htmlFor="wallet_address">{t('users:walletAddress')}</Label>

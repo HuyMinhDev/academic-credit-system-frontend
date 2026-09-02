@@ -1,4 +1,5 @@
 export * from './use-users';
+export * from './use-organizations';
 export * from './use-local-storage';
 export * from './use-query-params';
 export * from './use-debounce';

@@ -1,4 +1,4 @@
-import { CertificateHistoryEventType } from "./certificate";
+import { CertificateHistoryEventType } from './certificate';
 
 export interface ApiResponse<T = unknown> {
   data: T;
@@ -34,6 +34,12 @@ export interface QueryParamsUser {
   pageSize?: number;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
+  keyword?: string;
+}
+
+export interface QueryParamsOrganization {
+  page?: number;
+  pageSize?: number;
   keyword?: string;
 }
 

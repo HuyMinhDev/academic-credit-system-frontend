@@ -39,8 +39,6 @@ export function AdminHeader({
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
 
-  console.log('user11', user);
-
   const currentLang = LANGUAGES.find((l) => l.code === currentLanguage);
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4">

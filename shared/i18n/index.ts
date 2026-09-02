@@ -16,6 +16,8 @@ import vi_settings from './locales/vi/setting';
 import en_settings from './locales/en/setting';
 import vi_users from './locales/vi/users';
 import en_users from './locales/en/users';
+import vi_organizations from './locales/vi/organizations';
+import en_organizations from './locales/en/organizations';
 import vi_certificates from './locales/vi/certificates';
 import en_certificates from './locales/en/certificates';
 import vi_verifyCertificate from './locales/vi/verifyCertificate';
@@ -38,6 +40,7 @@ const resources = {
     campaignDetail: vi_campaignDetail,
     settings: vi_settings,
     users: vi_users,
+    organizations: vi_organizations,
     certificates: vi_certificates,
     verifyCertificate: vi_verifyCertificate,
     sidebar: vi_sidebar,
@@ -51,6 +54,7 @@ const resources = {
     campaignDetail: en_campaignDetail,
     settings: en_settings,
     users: en_users,
+    organizations: en_organizations,
     certificates: en_certificates,
     verifyCertificate: en_verifyCertificate,
     sidebar: en_sidebar,
@@ -83,6 +87,7 @@ if (!i18n.isInitialized) {
         'campaignDetail',
         'settings',
         'users',
+        'organizations',
         'certificates',
         'verifyCertificate',
         'sidebar',

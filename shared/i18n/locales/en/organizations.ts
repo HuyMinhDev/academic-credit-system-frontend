@@ -1,0 +1,68 @@
+const organizations = {
+  organizations: 'Organizations',
+  pageTitle: 'Manage organizations',
+  pageSubtitle: 'Manage organization information and school admin accounts in the system',
+  organizationsList: 'Organization list',
+  organizationsListDescription: 'Search, add, update or delete organizations',
+
+  refresh: 'Refresh',
+  addOrganization: 'Add organization',
+  cancel: 'Cancel',
+  createOrganization: 'Create organization',
+  saveOrganization: 'Save',
+  deleteOrganization: 'Delete organization',
+
+  addOrganizationDialogTitle: 'Add a new organization',
+  addOrganizationDialogDescription:
+    'Create a new organization with its first school admin account.',
+  editOrganizationDialogTitle: 'Edit organization',
+  editOrganizationDialogDescription: 'Update organization information.',
+  deleteOrganizationDialogTitle: 'Delete organization',
+  deleteOrganizationConfirmation:
+    "Are you sure you want to delete the organization '{name}'? This action cannot be undone.",
+
+  createOrganizationSuccess: 'Organization created successfully',
+  updateOrganizationSuccess: 'Organization updated successfully',
+  deleteOrganizationSuccess: 'Organization deleted successfully',
+  loadOrganizationError: 'Unable to load organization details',
+
+  searchOrganizations: 'Search organizations...',
+  noOrganizationsYet: 'No organizations yet',
+
+  code: 'Organization code',
+  codePlaceholder: 'e.g. ORG-001',
+  name: 'Organization name',
+  namePlaceholder: 'e.g. Hanoi University of Science and Technology',
+  address: 'Address',
+  addressPlaceholder: 'Enter organization address',
+  taxCode: 'Tax code',
+  taxCodePlaceholder: 'e.g. 0101234567',
+  representativeName: 'Representative name',
+  representativeNamePlaceholder: 'Enter representative name',
+  representativeEmail: 'Representative email',
+  representativeEmailPlaceholder: 'admin@school.edu.vn',
+  representativePhone: 'Representative phone',
+  representativePhonePlaceholder: 'e.g. 0912345678',
+  representative: 'Representative',
+  phone: 'Phone',
+  status: 'Status',
+  actions: 'Actions',
+  isActive: 'Active status',
+  active: 'Active',
+  inactive: 'Inactive',
+
+  schoolAdminSection: 'School admin account',
+  schoolAdminDescription: 'This account will administer the newly created organization.',
+  schoolAdminName: 'Admin name',
+  schoolAdminNamePlaceholder: 'e.g. School Admin HUST',
+  schoolAdminEmail: 'Admin email',
+  schoolAdminEmailPlaceholder: 'schooladmin@school.edu.vn',
+  schoolAdminPassword: 'Password',
+  schoolAdminPasswordPlaceholder: 'Enter password',
+  schoolAdminPhone: 'Admin phone',
+  schoolAdminPhonePlaceholder: 'e.g. 0912345678',
+  schoolAdminWalletAddress: 'Admin wallet address',
+  schoolAdminWalletAddressPlaceholder: '0x...',
+} as const;
+
+export default organizations;

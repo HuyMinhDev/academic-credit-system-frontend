@@ -9,6 +9,7 @@ const sidebar = {
 
   // Admin nav items
   students: 'Students',
+  organizations: 'Organizations',
   certificates: 'Certificates',
   verifyCertificate: 'Verify Certificate',
 

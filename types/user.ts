@@ -51,6 +51,7 @@ export interface CreateUserPayload {
   role?: 'student' | 'school_admin' | 'super_admin';
   organization_id?: number;
   wallet_address?: string;
+  user_code?: string;
 }
 
 export interface UpdateUserPayload {
@@ -61,6 +62,7 @@ export interface UpdateUserPayload {
   gender?: Gender;
   role?: 'student' | 'school_admin' | 'super_admin';
   wallet_address?: string;
+  user_code?: string;
 }
 
 // New types for user

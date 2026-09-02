@@ -3,15 +3,13 @@
 import * as React from 'react';
 import Link from 'next/link';
 import {
-  Megaphone,
   Users,
-  FileText,
   Settings,
   Shield,
   ChevronDown,
-  Building2,
   BadgeCheck,
   ShieldCheck,
+  Building2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -23,9 +21,12 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { useI18n } from '@/hooks/useI18n';
+import { useAuthStore } from '@/stores';
 
 export function AppSidebar() {
   const { t } = useI18n();
+
+  const user = useAuthStore((state) => state.user);
 
   const adminNavItems = React.useMemo(
     () => [
@@ -34,6 +35,17 @@ export function AppSidebar() {
         href: '/admin/users',
         icon: Users,
       },
+
+      ...(user?.role === 'super_admin'
+        ? [
+            {
+              title: t('sidebar:organizations'),
+              href: '/admin/organizations',
+              icon: Building2,
+            },
+          ]
+        : []),
+
       {
         title: t('sidebar:certificates'),
         href: '/admin/certificate',
@@ -45,7 +57,7 @@ export function AppSidebar() {
         icon: ShieldCheck,
       },
     ],
-    [t]
+    [t, user?.role]
   );
 
   const settingsNavItems = React.useMemo(

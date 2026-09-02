@@ -38,7 +38,7 @@ export function LoginForm() {
         title: t('auth:loginSuccess'),
         placement: 'topRight',
       });
-      router.push(ROUTES.DASHBOARD);
+      router.push(ROUTES.USERS);
     },
   });
 
@@ -109,10 +109,10 @@ export function LoginForm() {
               <BadgeCheck className="w-7 h-7" />
             </div>
             <div className="flex flex-col">
-              <Link href="/" className="text-2xl font-bold tracking-tight">{t('auth:brandName')}</Link>
-              <span className="text-xs text-white/70 font-medium">
-                {t('auth:brandTagline')}
-              </span>
+              <Link href="/" className="text-2xl font-bold tracking-tight">
+                {t('auth:brandName')}
+              </Link>
+              <span className="text-xs text-white/70 font-medium">{t('auth:brandTagline')}</span>
             </div>
           </div>
 
@@ -134,9 +134,7 @@ export function LoginForm() {
               </span>
             </h1>
 
-            <p className="text-white/80 text-base leading-relaxed">
-              {t('auth:heroDescription')}
-            </p>
+            <p className="text-white/80 text-base leading-relaxed">{t('auth:heroDescription')}</p>
 
             {/* Highlights */}
             <div className="grid grid-cols-2 gap-3 pt-4">
@@ -180,9 +178,7 @@ export function LoginForm() {
               <BadgeCheck className="w-6 h-6 text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="text-xl font-bold text-sidebar-active">
-                {t('auth:brandName')}
-              </span>
+              <span className="text-xl font-bold text-sidebar-active">{t('auth:brandName')}</span>
               <span className="text-xs text-muted-foreground">{t('auth:brandTagline')}</span>
             </div>
           </div>
@@ -247,11 +243,7 @@ export function LoginForm() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute cursor-pointer right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
             </div>
@@ -313,7 +305,8 @@ export function LoginForm() {
 
             {/* Sign Up Link */}
             <p className="text-center text-sm text-muted-foreground">
-              <Link href="/"
+              <Link
+                href="/"
                 type="button"
                 className="text-sidebar-active cursor-pointer hover:text-[#2d66d4] font-semibold transition-colors"
               >

@@ -9,6 +9,7 @@ const sidebar = {
 
   // Admin nav items
   students: 'Học viên',
+  organizations: 'Tổ chức',
   certificates: 'Chứng chỉ',
   verifyCertificate: 'Xác thực chứng chỉ',
 
