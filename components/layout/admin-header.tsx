@@ -18,6 +18,7 @@ import { ROUTES } from '@/constants';
 import Image from 'next/image';
 import { icons, LANGUAGES } from '@/shared/assets';
 import { useAuthStore } from '@/stores';
+import { clearClientSession } from '@/lib/session-cleanup';
 
 interface AdminHeaderProps {
   title?: string;
@@ -38,6 +39,11 @@ export function AdminHeader({
   const { t } = useI18n();
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
+
+  const handleLogout = () => {
+    clearClientSession();
+    router.replace(ROUTES.LOGIN);
+  };
 
   const currentLang = LANGUAGES.find((l) => l.code === currentLanguage);
   return (
@@ -86,7 +92,7 @@ export function AdminHeader({
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onClick={() => router.push(ROUTES.LOGIN)}
+                  onClick={handleLogout}
                   className="cursor-pointer text-destructive focus:text-destructive"
                   variant="destructive"
                 >

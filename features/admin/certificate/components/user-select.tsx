@@ -61,7 +61,6 @@ export function UserSelect({
       enabled: open,
     }
   );
-  console.log('Check usersData: ', usersData);
 
   const items = usersData?.items;
   const users = (items ?? []).filter(

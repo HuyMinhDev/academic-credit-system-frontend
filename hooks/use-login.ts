@@ -31,8 +31,6 @@ export function useLogin(
 
       const accessToken = response.data.accessToken;
 
-      console.log('accessToken', accessToken);
-
       // Lưu token
       useAuthStore.getState().setToken(accessToken);
 

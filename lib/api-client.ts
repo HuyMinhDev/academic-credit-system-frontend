@@ -1,6 +1,7 @@
 import axios, { type AxiosInstance, type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { API_BASE_URL, API_TIMEOUT, API_ENDPOINTS, HTTP_STATUS, ROUTES } from '@/constants';
-import { getAuthToken, useAuthStore } from '@/stores/auth.store';
+import { getAuthToken } from '@/stores/auth.store';
+import { clearClientSession } from '@/lib/session-cleanup';
 import type { ApiError } from '@/types';
 
 const PUBLIC_ENDPOINTS = [API_ENDPOINTS.LOGIN, '/auth/register'];
@@ -54,11 +55,10 @@ class ApiClient {
   }
 
   private handleAuthFailure(): void {
-    const { logout } = useAuthStore.getState();
-    logout();
+    clearClientSession();
 
     if (typeof window !== 'undefined' && !window.location.pathname.startsWith(ROUTES.LOGIN)) {
-      window.location.href = ROUTES.LOGIN;
+      window.location.replace(ROUTES.LOGIN);
     }
   }
 

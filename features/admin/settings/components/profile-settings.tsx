@@ -15,8 +15,6 @@ export function ProfileSettings() {
   const { t } = useTranslation('settings');
   const user = useAuthStore((state) => state.user);
 
-  console.log('user11', user);
-
   const handleSave = () => {
     toast.success('Profile updated');
   };

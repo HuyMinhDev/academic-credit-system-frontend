@@ -74,7 +74,9 @@ export function CertificateList() {
   const [limit] = React.useState(10);
   const [dateExpiresAt, setDateExpiresAt] = React.useState<Date | undefined>(new Date());
   const [dateIssueDate, setDateIssueDate] = React.useState<Date | undefined>(new Date());
-  const [statusFilterCertificate, setStatusFilterCertificate] = React.useState<CertificateHistoryEventType | 'all'>('all');
+  const [statusFilterCertificate, setStatusFilterCertificate] = React.useState<
+    CertificateHistoryEventType | 'all'
+  >('all');
 
   const classificationOptions = React.useMemo(
     () => [
@@ -95,6 +97,8 @@ export function CertificateList() {
     [t]
   );
 
+  const issue_date = new Date().toISOString().split('T')[0];
+
   const [newUser, setNewUser] = React.useState({
     holder_user_id: '',
     certificate_code: 'CERT-DHTL-2028-1001',
@@ -109,11 +113,9 @@ export function CertificateList() {
       gpa: '',
       graduation_year: '2026',
       issue_decision_number: 'QD-1001-2028',
-      issue_date: '',
+      issue_date: issue_date,
     },
   });
-
-  console.log('Check newUser: ', newUser);
 
   const debouncedSearch = useDebounce(search, 300);
   const trimmedSearch = debouncedSearch.trim();
@@ -149,7 +151,7 @@ export function CertificateList() {
           gpa: '',
           graduation_year: '2026',
           issue_decision_number: 'QD-1001-2028',
-          issue_date: '',
+          issue_date: issue_date,
         },
       });
       refetch();
@@ -197,6 +199,7 @@ export function CertificateList() {
       </div>
     );
   }
+  ('Check newUser: ', newUser);
 
   return (
     <div className="space-y-4">
@@ -212,21 +215,28 @@ export function CertificateList() {
         </div>
 
         <div className="flex gap-2 items-center w-full sm:w-auto">
-        <Select
-        
+          <Select
             value={statusFilterCertificate}
-            onValueChange={(value) => setStatusFilterCertificate(value as CertificateHistoryEventType | 'all')}
+            onValueChange={(value) =>
+              setStatusFilterCertificate(value as CertificateHistoryEventType | 'all')
+            }
           >
             <SelectTrigger className="w-[160px]">
               <SelectValue placeholder={t('campaigns:status')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{"Tất cả "}</SelectItem>
-              <SelectItem value="Issued">{"Đã cấp chứng chỉ "}</SelectItem>
-              <SelectItem value="Revoked">{"Đã thu hồi chứng chỉ "}</SelectItem>
+              <SelectItem value="all">{'Tất cả '}</SelectItem>
+              <SelectItem value="Issued">{'Đã cấp chứng chỉ '}</SelectItem>
+              <SelectItem value="Revoked">{'Đã thu hồi chứng chỉ '}</SelectItem>
             </SelectContent>
           </Select>
-          <Button className="cursor-pointer h-[40px]" variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
+          <Button
+            className="cursor-pointer h-[40px]"
+            variant="outline"
+            size="sm"
+            onClick={() => refetch()}
+            disabled={isFetching}
+          >
             <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
             {t('certificates:refresh')}
           </Button>

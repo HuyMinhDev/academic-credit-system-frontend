@@ -1,6 +1,13 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { AUTH_STORAGE_KEY } from '@/lib/session-cleanup-core';
 import type { UserDetail } from '@/types';
+
+const removePersistedAuthStorage = () => {
+  if (typeof window !== 'undefined') {
+    window.localStorage.removeItem(AUTH_STORAGE_KEY);
+  }
+};
 
 interface AuthState {
   token: string | null;
@@ -31,17 +38,19 @@ export const useAuthStore = create<AuthState>()(
           isLoading: false,
         }),
 
-      logout: () =>
+      logout: () => {
         set({
           token: null,
           user: null,
           isLoading: false,
-        }),
+        });
+        removePersistedAuthStorage();
+      },
 
       setLoading: (loading) => set({ isLoading: loading }),
     }),
     {
-      name: 'auth-storage',
+      name: AUTH_STORAGE_KEY,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         token: state.token,
