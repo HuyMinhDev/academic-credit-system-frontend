@@ -199,7 +199,6 @@ export function CertificateList() {
       </div>
     );
   }
-  ('Check newUser: ', newUser);
 
   return (
     <div className="space-y-4">
